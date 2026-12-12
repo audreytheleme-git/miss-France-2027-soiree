@@ -578,7 +578,7 @@ function renderGrid(){
       action=`<button class="pick res" data-res="${c.id}" aria-pressed="${q}">${q?"✅ Qualifiée":"Marquer qualifiée"}</button>`;
     } else action=`<button class="pick" data-pick="${c.id}" aria-pressed="${picked}" ${lk?"disabled":""}>🚀 ${esc(st.label)}</button>`;
     return `<article class="card${isWinner(c.id)?" winner":""}${picked&&!S.resMode?" mine":""}${q&&S.stage!=="sF"?" q":""}${out?" out":""}">
-      <button class="ph" ${S.stage==="sF"&&locked("sF")?`data-flip="${c.id}"`:`data-open="${c.id}"`} aria-label="Voir ${esc(c.region)}">${photoHTML(c)}<span class="num">${c.n}</span>${isWinner(c.id)?"":tag}${glitter(c.id)}</button>
+      <button class="ph" ${S.stage==="sF"&&locked("sF")&&(S.resMode?(S.meta.rank||[]):(p.rank||[])).includes(c.id)?`data-flip="${c.id}"`:`data-open="${c.id}"`} aria-label="Voir ${esc(c.region)}">${photoHTML(c)}<span class="num">${c.n}</span>${isWinner(c.id)?"":tag}${glitter(c.id)}</button>
       <button class="heart" data-heart="${c.id}" aria-pressed="${(p.hearts||[]).includes(c.id)}" aria-label="Coup de cœur">${svgHeart}</button>
       <div class="info"><div class="reg">Miss ${esc(c.region)}</div><div class="nm${c.name?"":" empty"}">${esc(c.name||"Nom à compléter")}${c.age?` <span class="muted">· ${esc(c.age)} ans</span>`:""}</div>
       ${S.stage==="sF"?`<div class="dots">${who}</div>${action}`:`<div class="foot"><div class="dots">${who}</div>${action}</div>`}</div></article>`;
