@@ -245,7 +245,16 @@ section.view{display:none}section.view.on{display:block}
 .status.warn{color:var(--ko)}
 footer{background:var(--navy);color:#b9c3d6;font-size:13px;text-align:center;padding:22px 16px 26px;margin-top:10px}
 footer img{width:60px;display:block;margin:0 auto 8px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.glitter{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:linear-gradient(115deg,transparent 30%,rgba(255,240,200,.55) 45%,rgba(255,255,255,.8) 50%,rgba(255,225,160,.5) 55%,transparent 70%) -150% 0/250% 100% no-repeat;animation:shine 3.2s ease-in-out infinite}
+.glitter i{position:absolute;font-style:normal;line-height:1;color:#fff6d8;text-shadow:0 0 6px #ffd76a,0 0 12px rgba(226,207,158,.9);opacity:0;transform:scale(.3);animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(20deg)}60%{opacity:.9;transform:scale(.85) rotate(35deg)}}
+@keyframes shine{0%{background-position:-150% 0}55%,100%{background-position:250% 0}}
+.wtag{position:absolute;bottom:0;left:0;right:0;padding:4px 6px;font-size:13px;font-weight:700;text-align:center;color:#fff;background:var(--goldg);text-shadow:0 1px 1px rgba(80,55,20,.4)}
+.card.winner{border-color:transparent;box-shadow:0 0 0 3px #e2cf9e,0 0 18px rgba(226,207,158,.9);animation:wglow 2.4s ease-in-out infinite}
+@keyframes wglow{50%{box-shadow:0 0 0 3px #c5a46c,0 0 26px rgba(255,215,120,.95)}}
+.big .ph,.pph{position:relative}
+.pph.pw{box-shadow:0 0 0 3px #e2cf9e,0 0 16px rgba(255,215,120,.9)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.glitter,.glitter i,.card.winner{animation:none!important}.glitter i{opacity:.8;transform:none}}
 </style>
 </head>
 <body>
@@ -377,7 +386,11 @@ const STAGES={s15:{max:12,label:"Top 12",key:"p15",res:"r15"},s5:{max:5,label:"T
 const SHORTREG={"Saint-Martin et Saint-Barthélemy":"St-Martin St-Barth","Centre-Val de Loire":"Centre-Val de Loire","Nord-Pas-de-Calais":"Nord-Pas-de-Calais"};
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
 const dayLbl=ts=>{const t=Date.now();if(dayKey(ts)===dayKey(t))return "Aujourd'hui";if(dayKey(ts)===dayKey(t-864e5))return "Hier";const s=new Date(ts).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});return s[0].toUpperCase()+s.slice(1)};
+const dhm=ts=>ts?new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" · "+new Date(ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
 const hm=ts=>{if(!ts)return "";const h=new Date(ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});return dayKey(ts)===dayKey(Date.now())?h:new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+h};
+const isWinner=id=>!!id&&(S.meta.rank||[])[0]===id;
+const GLIT=Array.from({length:14},(_,i)=>{const r=(n)=>((Math.sin(i*97.3+n)*43758.5)%1+1)%1;return `<i style="left:${(r(1)*92+2).toFixed(1)}%;top:${(r(2)*88+4).toFixed(1)}%;animation-delay:${(r(3)*2.4).toFixed(2)}s;font-size:${(10+r(4)*12).toFixed(0)}px">${i%3?"✦":"✧"}</i>`}).join("");
+const glitter=id=>isWinner(id)?`<span class="glitter" aria-hidden="true">${GLIT}</span><span class="wtag">👑 Miss France 2027</span>`:"";
 const RANKS=["Miss France","1re dauphine","2e dauphine","3e dauphine","4e dauphine"];
 const LS="mf27-";
 
@@ -500,6 +513,7 @@ function render(){
   if(S.view==="board")renderBoard();
   if(S.view==="feed")renderFeed();
   if(S.view==="team")renderTeam();
+  if(S.pendingOpen&&(S.ready||S.local)){const c=S.pendingOpen;S.pendingOpen="";if(me&&myP()&&!S.open)candSheet(c)}
   if(S.open)refreshSheet();
   if(S.flip&&$("#fback"))$("#fback").innerHTML=recapHTML(S.flip);
   checkMentions();
@@ -541,7 +555,7 @@ function renderGrid(){
   if(S.stage==="sF"){
     const arr=S.resMode?(S.meta.rank||[]):(p.rank||[]),ORDER=[3,1,0,2,4],LBL=["♛","2","3","4","5"],SUB=["Miss France","1re dauph.","2e dauph.","3e dauph.","4e dauph."];
     $("#crownBox").innerHTML=`<p class="muted" style="margin:0 0 6px">${S.resMode?"Résultat officiel":"Mon podium"}</p><div class="podium">${ORDER.map(i=>{const c=arr[i]?cand(arr[i]):null;
-      return `<div class="pod p${i+1}">${c?`<button class="pph" ${locked("sF")?`data-flip="${c.id}"`:`data-open="${c.id}"`} aria-label="Voir Miss ${esc(c.region)}">${photoHTML(c)}</button>`:`<div class="pph empty">?</div>`}<div class="pnm">${c?esc(SHORTREG[c.region]||c.region):"—"}</div><div class="pstep"><b>${LBL[i]}</b><small>${SUB[i]}</small></div></div>`}).join("")}</div>`;
+      return `<div class="pod p${i+1}">${c?`<button class="pph${isWinner(c.id)?" pw":""}" ${locked("sF")?`data-flip="${c.id}"`:`data-open="${c.id}"`} aria-label="Voir Miss ${esc(c.region)}">${photoHTML(c)}${isWinner(c.id)?`<span class="glitter" aria-hidden="true">${GLIT}</span>`:""}</button>`:`<div class="pph empty">?</div>`}<div class="pnm">${c?esc(SHORTREG[c.region]||c.region):"—"}</div><div class="pstep"><b>${LBL[i]}</b><small>${SUB[i]}</small></div></div>`}).join("")}</div>`;
   } else $("#crownBox").innerHTML="";
   // filtres
   const q=norm(S.q.trim());
@@ -563,8 +577,8 @@ function renderGrid(){
     } else if(S.resMode){
       action=`<button class="pick res" data-res="${c.id}" aria-pressed="${q}">${q?"✅ Qualifiée":"Marquer qualifiée"}</button>`;
     } else action=`<button class="pick" data-pick="${c.id}" aria-pressed="${picked}" ${lk?"disabled":""}>🚀 ${esc(st.label)}</button>`;
-    return `<article class="card${picked&&!S.resMode?" mine":""}${q&&S.stage!=="sF"?" q":""}${out?" out":""}">
-      <button class="ph" ${S.stage==="sF"&&locked("sF")?`data-flip="${c.id}"`:`data-open="${c.id}"`} aria-label="Voir ${esc(c.region)}">${photoHTML(c)}<span class="num">${c.n}</span>${tag}</button>
+    return `<article class="card${isWinner(c.id)?" winner":""}${picked&&!S.resMode?" mine":""}${q&&S.stage!=="sF"?" q":""}${out?" out":""}">
+      <button class="ph" ${S.stage==="sF"&&locked("sF")?`data-flip="${c.id}"`:`data-open="${c.id}"`} aria-label="Voir ${esc(c.region)}">${photoHTML(c)}<span class="num">${c.n}</span>${isWinner(c.id)?"":tag}${glitter(c.id)}</button>
       <button class="heart" data-heart="${c.id}" aria-pressed="${(p.hearts||[]).includes(c.id)}" aria-label="Coup de cœur">${svgHeart}</button>
       <div class="info"><div class="reg">Miss ${esc(c.region)}</div><div class="nm${c.name?"":" empty"}">${esc(c.name||"Nom à compléter")}${c.age?` <span class="muted">· ${esc(c.age)} ans</span>`:""}</div>
       ${S.stage==="sF"?`<div class="dots">${who}</div>${action}`:`<div class="foot"><div class="dots">${who}</div>${action}</div>`}</div></article>`;
@@ -722,11 +736,11 @@ function recapHTML(id){
    <h4>🚀 Dans le Top 5 de</h4><div class="rws">${who(in5)}</div>
    <h4>♛ Couronne</h4><div class="rws">${ranks.length?ranks.map(([p,i])=>`<span class="rw">${avH(p)}${esc(p.name)} <small>${esc(RANKS[i])}</small></span>`).join(""):'<span class="muted">Personne</span>'}</div>
    <h4>♥ Coup de cœur de</h4><div class="rws">${who(hearts)}</div>
-   <h4>✍️ Commentaires</h4>${notes.length||msgs.length?[...notes.map(([,p])=>({name:p.name,text:p.notes[id],ts:(p.noteTs||{})[id]||0,src:""})),...msgs.map(m=>({name:m.name,text:m.text,ts:m.ts,src:"dans le fil"}))].sort((a,b)=>(a.ts||0)-(b.ts||0)).map(n=>`<div class="note"><b>${esc(n.name)}</b>${n.ts?` <small class="muted">${hm(n.ts)}</small>`:""}${n.src?` <span class="muted">· ${n.src}</span>`:""}<div>${esc(n.text)}</div></div>`).join(""):'<p class="muted">Aucun commentaire.</p>'}`;
+   <h4>✍️ Commentaires</h4>${notes.length||msgs.length?[...notes.map(([,p])=>({name:p.name,text:p.notes[id],ts:(p.noteTs||{})[id]||0,src:""})),...msgs.map(m=>({name:m.name,text:m.text,ts:m.ts,src:"dans le fil"}))].sort((a,b)=>(a.ts||0)-(b.ts||0)).map(n=>`<div class="note"><b>${esc(n.name)}</b>${n.ts?` <small class="muted">${dhm(n.ts)}</small>`:""}${n.src?` <span class="muted">· ${n.src}</span>`:""}<div>${esc(n.text)}</div></div>`).join(""):'<p class="muted">Aucun commentaire.</p>'}`;
 }
 function openFlip(id){
   const c=cand(id);if(!c)return;S.flip=id;
-  $("#ffront").innerHTML=`${photoHTML(c)}<div class="fcap">Miss ${esc(c.region)}<small>Touche pour retourner</small></div>`;
+  $("#ffront").innerHTML=`${photoHTML(c)}${glitter(c.id)}<div class="fcap">Miss ${esc(c.region)}<small>Touche pour retourner</small></div>`;
   $("#fback").innerHTML=recapHTML(id);
   const ov=$("#flipov"),fc=$("#fcard");fc.classList.remove("on");ov.hidden=false;document.body.style.overflow="hidden";
   requestAnimationFrame(()=>requestAnimationFrame(()=>fc.classList.add("on")));
@@ -830,7 +844,7 @@ function candSheet(id){
   const c=cand(id);if(!c)return;S.open="cand:"+id;
   const p=myP()||blankP();
   openSheet(`<div class="hd"><h2><span class="reg" style="display:block;font-style:normal;color:var(--navy);-webkit-text-fill-color:var(--navy)">Miss ${esc(c.region)} · n°${c.n}</span><span id="shName">${esc(c.name||"Nom à compléter")}</span></h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
-   <div class="big"><div><div class="ph">${photoHTML(c)}</div><div class="credit">${esc(c.credit)}</div></div><div class="acts" id="shActs"></div></div>
+   <div class="big"><div><div class="ph">${photoHTML(c)}${glitter(c.id)}</div><div class="credit">${esc(c.credit)}</div></div><div class="acts" id="shActs"></div></div>
    ${me&&myP()?`<div class="field"><label for="myNote">Mon carnet sur Miss ${esc(c.region)} <span class="muted" style="font-weight:400">(${esc(me.name)})</span></label><textarea id="myNote" maxlength="600" placeholder="Robe, défilé, discours, réponse au jury…">${esc((p.notes||{})[id]||"")}</textarea></div>
    <div class="row" style="margin-bottom:6px"><button class="btn gold" data-act="save-note" id="saveNote">Enregistrer</button><button class="btn sm" data-act="share-note">Publier aussi dans le fil</button></div>
    <p class="notest" id="noteSt">${(p.notes||{})[id]?"✓ Enregistré":""}</p>`
@@ -1020,7 +1034,21 @@ async function connect(){
   },onErr);
 }
 S.seenMsgs=0;
+/* ---------- Se souvenir de l'endroit où on était (onglet, étape, fiche) ---------- */
+const VIEWS=["grid","board","feed","team"];
+function navKey(){const c=S.open&&S.open.startsWith("cand:")?S.open.slice(5):"";return [S.view,S.stage,c].filter(Boolean).join("-")}
+function saveNav(){const k=navKey();if(location.hash.slice(1)!==k){try{history.replaceState(null,"","#"+k)}catch(e){}}store("nav",k)}
+function readNav(){
+  const raw=(location.hash.slice(1)||load("nav")||"").split("-");
+  const v=VIEWS.includes(raw[0])?raw[0]:"grid",st=STAGES[raw[1]]?raw[1]:"s15",c=raw.slice(2).join("-");
+  return {v,st,c:BASE.some(b=>b.id===c)?c:""};
+}
+const NAV0=readNav();
+if(NAV0.st!=="s15")S.stage=NAV0.st;
+if(NAV0.v!=="grid")document.querySelector(`#tabs [data-v="${NAV0.v}"]`).click();
+S.pendingOpen=NAV0.c;
 render();
+setInterval(saveNav,400);
 connect();
 }
 </script>
