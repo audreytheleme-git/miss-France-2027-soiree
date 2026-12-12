@@ -51,6 +51,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .mem{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .mchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:2px 4px 2px 2px;border-radius:99px;background:#eef2f8;border:1px solid var(--navy);font-size:14px;font-weight:600;color:var(--navy)}
 .mchip .av{width:30px;height:30px;font-size:12px}
+.mchip.tog{background:#fff;border:1px dashed var(--line);color:var(--muted);font-weight:400;padding-right:12px}
+.mchip.tog[aria-pressed=true]{background:#eef2f8;border:1px solid var(--navy);color:var(--navy);font-weight:600}
 .mchip.add{background:#fff;border:1px dashed var(--line);color:var(--muted);font-weight:400;padding-right:12px}
 .mchip .rm{border:0;background:none;font-size:18px;line-height:1;color:var(--navy);width:28px;height:28px;border-radius:50%}
 .tcard .lbl{font-size:13px;color:var(--muted);margin-top:6px}
@@ -653,7 +655,7 @@ function renderTeam(){
   const chip=([id,p],t)=>`<span class="mchip">${avH(p)}${esc(p.name)}<button class="rm" data-tout="${esc(id)}" aria-label="Retirer ${esc(p.name)} de ${esc(t)}">×</button></span>`;
   const addc=([id,p])=>`<button class="mchip add" data-tin="${esc(id)}">${avH(p)}+ ${esc(p.name)}${teamOf(p)?` <small>(${esc(teamOf(p))})</small>`:""}</button>`;
   $("#tlist").innerHTML=!ts.length?'<p class="muted" style="margin:0">Aucune équipe pour l\'instant.</p>':ts.map(t=>{const m=ps.filter(([,p])=>teamOf(p)===t),o=ps.filter(([,p])=>teamOf(p)!==t);
-    return `<div class="tcard" data-team="${esc(t)}"><div class="th"><h3>${esc(t)}</h3><button class="btn sm ghost" data-deltm="${esc(t)}">Supprimer l'équipe</button></div>
+    return `<div class="tcard" data-team="${esc(t)}"><div class="th"><h3>${esc(t)}</h3><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" data-edtm="${esc(t)}">Modifier</button><button class="btn sm ghost" data-deltm="${esc(t)}">Supprimer</button></div></div>
      <div class="mem">${m.length?m.map(x=>chip(x,t)).join(""):'<span class="muted">Personne pour l\'instant.</span>'}</div>
      ${o.length?`<div class="lbl">Ajouter à ${esc(t)} :</div><div class="mem">${o.map(addc).join("")}</div>`:""}</div>`}).join("");
 }
@@ -662,6 +664,28 @@ function addTeam(){const i=$("#newTeam"),n=i.value.trim();if(!n){toast("Donne un
   if(teams().some(t=>t.toLowerCase()===n.toLowerCase())){toast("Cette équipe existe déjà.");return}
   S.meta.teams=[...(S.meta.teams||[]),n];saveMeta();i.value="";render();toast("Équipe "+n+" créée : ajoute les joueuses dedans")}
 function setTeam(id,t){const p=S.players[id];if(!p)return;p.team=t;savePl(id);render();toast(t?p.name+" rejoint "+t:p.name+" n'a plus d'équipe")}
+let tmEdit=null;
+function openEditTeam(t){
+  const ps=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+  tmEdit={old:t,sel:new Set(ps.filter(([,p])=>teamOf(p)===t).map(([id])=>id))};
+  openSheet(`<div class="hd"><h2>Modifier l'équipe</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
+   <div class="field"><label for="tmName">Nom de l'équipe</label><input id="tmName" maxlength="24" value="${esc(t)}"></div>
+   <div class="field"><label>Membres <span class="muted" style="font-weight:400">(touche pour ajouter ou retirer)</span></label>
+    <div class="mem" id="tmMem">${ps.map(([id,p])=>`<button class="mchip tog" data-tmtog="${esc(id)}" aria-pressed="${tmEdit.sel.has(id)}">${avH(p)}${esc(p.name)}${teamOf(p)&&teamOf(p)!==t?` <small>(${esc(teamOf(p))})</small>`:""}</button>`).join("")}</div></div>
+   <button class="btn gold" data-act="tm-save" style="width:100%">Enregistrer</button>`,"edtm");
+}
+function saveTeam(){
+  if(!tmEdit)return;const n=$("#tmName").value.trim(),old=tmEdit.old;
+  if(!n){toast("Donne un nom à l'équipe.");return}
+  if(n.toLowerCase()!==old.toLowerCase()&&teams().some(x=>x.toLowerCase()===n.toLowerCase())){toast("Cette équipe existe déjà.");return}
+  S.meta.teams=[...new Set([...(S.meta.teams||[]).filter(x=>x!==old),n])];saveMeta();
+  Object.entries(S.players).forEach(([id,p])=>{
+    const want=tmEdit.sel.has(id),cur=teamOf(p);
+    if(want&&cur!==n){p.team=n;savePl(id)}
+    else if(!want&&(cur===old||cur===n)){p.team="";savePl(id)}
+  });
+  tmEdit=null;closeSheet();render();toast("Équipe enregistrée ✓");
+}
 function delTeam(t){S.meta.teams=(S.meta.teams||[]).filter(x=>x!==t);saveMeta();Object.entries(S.players).forEach(([id,p])=>{if(teamOf(p)===t){p.team="";savePl(id)}});render();toast("Équipe "+t+" supprimée")}
 let edit=null;
 function openEditP(id){
@@ -813,12 +837,15 @@ document.addEventListener("click",e=>{
   if(d.tin){setTeam(d.tin,t.closest(".tcard").dataset.team);return}
   if(d.tout){setTeam(d.tout,"");return}
   if(d.deltm){delTeam(d.deltm);return}
+  if(d.edtm){openEditTeam(d.edtm);return}
+  if(d.tmtog){if(!tmEdit)return;tmEdit.sel.has(d.tmtog)?tmEdit.sel.delete(d.tmtog):tmEdit.sel.add(d.tmtog);t.setAttribute("aria-pressed",tmEdit.sel.has(d.tmtog));return}
   if(d.ecol){edit.color=d.ecol;t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));drawEdAv();return}
   switch(d.act){
     case "close":closeSheet();break;
     case "ed-save":saveEditP();break;
     case "addp":openEditP(null);break;
     case "addteam":addTeam();break;
+    case "tm-save":saveTeam();break;
     case "who":openWho();break;
     case "noreply":S.replyTo=null;renderReplyBar();break;
     case "gofeed":document.querySelector('#tabs [data-v=feed]').click();break;
