@@ -177,6 +177,8 @@ section.view{display:none}section.view.on{display:block}
 .bub .who{font-size:14px;font-weight:700;color:var(--navy);display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
 .bub .who small{color:var(--muted);font-weight:400}
 .bub .about{display:block;font-size:13px;color:#9c7c47;font-style:italic;padding:2px 0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.daysep{display:flex;align-items:center;gap:10px;margin:6px 0 2px;font-size:13px;font-weight:700;color:#9c7c47}
+.daysep::before,.daysep::after{content:"";flex:1;height:1px;background:var(--line)}
 .bub .quote{font-size:13px;color:var(--muted);border-left:3px solid var(--gold2);padding:1px 0 1px 8px;margin:2px 0 4px}
 .at{color:var(--rose)}
 .msg.me-at .bub{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose)}
@@ -373,6 +375,9 @@ const BASE = [
 const COLORS=["#d9729a","#4f6bd8","#2e9e6b","#c9962f","#8d5cd6","#2a9db3","#e0704a","#04254c"];
 const STAGES={s15:{max:12,label:"Top 12",key:"p15",res:"r15"},s5:{max:5,label:"Top 5",key:"p5",res:"r5"},sF:{max:5,label:"Couronne",key:"rank",res:"rank"}};
 const SHORTREG={"Saint-Martin et Saint-Barthélemy":"St-Martin St-Barth","Centre-Val de Loire":"Centre-Val de Loire","Nord-Pas-de-Calais":"Nord-Pas-de-Calais"};
+const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
+const dayLbl=ts=>{const t=Date.now();if(dayKey(ts)===dayKey(t))return "Aujourd'hui";if(dayKey(ts)===dayKey(t-864e5))return "Hier";const s=new Date(ts).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});return s[0].toUpperCase()+s.slice(1)};
+const hm=ts=>{if(!ts)return "";const h=new Date(ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});return dayKey(ts)===dayKey(Date.now())?h:new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+h};
 const RANKS=["Miss France","1re dauphine","2e dauphine","3e dauphine","4e dauphine"];
 const LS="mf27-";
 
@@ -594,11 +599,13 @@ function renderFeed(){
   S.seenMsgs=S.msgs.length;renderHeader();markMentionsSeen();
   const box=$("#feed"),byId={};S.msgs.forEach(m=>{if(m.id)byId[m.id]=m});
   const vis=S.msgs.filter(m=>!m.del);
+  let lastDay="";
   box.innerHTML=vis.length?vis.slice().sort((a,b)=>a.ts-b.ts).map(m=>{
+    const dk=dayKey(m.ts),sep=dk!==lastDay?`<div class="daysep"><span>${esc(dayLbl(m.ts))}</span></div>`:"";lastDay=dk;
     const c=m.cand?cand(m.cand):null;const t=new Date(m.ts);const re=m.re||{};
     const rp=m.reply&&m.reply.id?(byId[m.reply.id]||m.reply):null;
     const chips=Object.keys(re).filter(e=>(re[e]||[]).length).map(e=>`<button class="rx" data-react="${esc(m.id)}" data-emo="${e}" aria-pressed="${!!me&&(re[e]||[]).includes(me.id)}" title="${esc((re[e]||[]).map(id=>S.players[id]?.name||"?").join(", "))}">${e} ${(re[e]||[]).length}</button>`).join("");
-    return `<div class="msg${mentionsMe(m)?" me-at":""}" id="m-${esc(m.id||"")}">${avH(S.players[m.who]||m)}<div><div class="bub"><div class="who">${esc(m.name)}<small>${t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</small></div>${rp?`<div class="quote">↩ ${esc(rp.name)} : ${esc(String(rp.text||"").slice(0,80))}</div>`:""}${c?`<button class="about" data-open="${esc(c.id)}">📍 Miss ${esc(c.region)} › voir sa fiche</button>`:""}<p>${fmtText(m.text)}</p></div>
+    return sep+`<div class="msg${mentionsMe(m)?" me-at":""}" id="m-${esc(m.id||"")}">${avH(S.players[m.who]||m)}<div><div class="bub"><div class="who">${esc(m.name)}<small>${t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</small></div>${rp?`<div class="quote">↩ ${esc(rp.name)} : ${esc(String(rp.text||"").slice(0,80))}</div>`:""}${c?`<button class="about" data-open="${esc(c.id)}">📍 Miss ${esc(c.region)} › voir sa fiche</button>`:""}<p>${fmtText(m.text)}</p></div>
      ${m.id?`<div class="rxrow">${chips}<button class="rx add" data-rxpick="${esc(m.id)}" aria-label="Réagir">☺ +</button><button class="rx add" data-reply="${esc(m.id)}">Répondre</button>${isAdmin()?`<button class="rx add del" data-delmsg="${esc(m.id)}" aria-label="Supprimer ce message">🗑 Supprimer</button>`:""}</div><div class="rxpick" id="rp-${esc(m.id)}" hidden>${EMOJIS.map(e=>`<button data-react="${esc(m.id)}" data-emo="${e}">${e}</button>`).join("")}<button class="more" data-emoall="${esc(m.id)}" aria-label="Tous les émojis">＋</button></div>`:""}</div></div>`}).join("")
    :`<p class="empty-st">Le fil est vide. Lance la discussion : robe, discours, chorégraphie…</p>`;
   if(S.msgs.length!==feedN){feedN=S.msgs.length;requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight))}
@@ -715,7 +722,7 @@ function recapHTML(id){
    <h4>🚀 Dans le Top 5 de</h4><div class="rws">${who(in5)}</div>
    <h4>♛ Couronne</h4><div class="rws">${ranks.length?ranks.map(([p,i])=>`<span class="rw">${avH(p)}${esc(p.name)} <small>${esc(RANKS[i])}</small></span>`).join(""):'<span class="muted">Personne</span>'}</div>
    <h4>♥ Coup de cœur de</h4><div class="rws">${who(hearts)}</div>
-   <h4>✍️ Commentaires</h4>${notes.length||msgs.length?notes.map(([,p])=>`<div class="note"><b>${esc(p.name)}</b><div>${esc(p.notes[id])}</div></div>`).join("")+msgs.map(m=>`<div class="note"><b>${esc(m.name)}</b> <span class="muted">dans le fil</span><div>${esc(m.text)}</div></div>`).join(""):'<p class="muted">Aucun commentaire.</p>'}`;
+   <h4>✍️ Commentaires</h4>${notes.length||msgs.length?[...notes.map(([,p])=>({name:p.name,text:p.notes[id],ts:(p.noteTs||{})[id]||0,src:""})),...msgs.map(m=>({name:m.name,text:m.text,ts:m.ts,src:"dans le fil"}))].sort((a,b)=>(a.ts||0)-(b.ts||0)).map(n=>`<div class="note"><b>${esc(n.name)}</b>${n.ts?` <small class="muted">${hm(n.ts)}</small>`:""}${n.src?` <span class="muted">· ${n.src}</span>`:""}<div>${esc(n.text)}</div></div>`).join(""):'<p class="muted">Aucun commentaire.</p>'}`;
 }
 function openFlip(id){
   const c=cand(id);if(!c)return;S.flip=id;
@@ -840,7 +847,7 @@ function refreshSheet(){
   acts.innerHTML=`<button class="btn ${h?"gold":""}" data-heart="${id}">${h?"♥ Coup de cœur":"♡ Coup de cœur"}</button>
    <div class="muted">Mes pronos : ${in15?"Top 12 ✓":"pas dans mon Top 12"}${in5?" · Top 5 ✓":""}${r>=0?" · "+esc(RANKS[r]):""}</div>
 `;
-  const notes=Object.entries(S.players).filter(([pid,pl])=>pid!==me?.id&&(pl.notes||{})[id]).map(([,pl])=>`<div class="note"><b style="color:${esc(pl.color)};-webkit-text-fill-color:currentColor">${esc(pl.name)}</b><div>${esc(pl.notes[id])}</div></div>`);
+  const notes=Object.entries(S.players).filter(([pid,pl])=>pid!==me?.id&&(pl.notes||{})[id]).map(([,pl])=>`<div class="note"><b style="color:${esc(pl.color)};-webkit-text-fill-color:currentColor">${esc(pl.name)}</b>${(pl.noteTs||{})[id]?` <small class="muted">${hm(pl.noteTs[id])}</small>`:""}<div>${esc(pl.notes[id])}</div></div>`);
   $("#shNotes").innerHTML=notes.join("")||'<p class="muted">Personne d\'autre n\'a encore écrit sur elle.</p>';
 }
 
@@ -941,7 +948,7 @@ let noteT;
 async function saveNote(){
   if(!requireMe()||!S.open||!S.open.startsWith("cand:"))return;
   const id=S.open.slice(5),v=$("#myNote").value.trim().slice(0,600),p=myP(),btn=$("#saveNote"),st=$("#noteSt");
-  const notes={...(p.notes||{})};if(v)notes[id]=v;else delete notes[id];p.notes=notes;
+  const notes={...(p.notes||{})},nts={...(p.noteTs||{})};if(v){notes[id]=v;nts[id]=Date.now()}else{delete notes[id];delete nts[id]}p.notes=notes;p.noteTs=nts;
   if(btn){btn.disabled=true;btn.textContent="Enregistrement…"}
   try{
     if(db)await db.doc("players/"+me.id).set({...p});else saveLocal();
