@@ -364,6 +364,7 @@ function score(p){
   let c=0;(S.meta.rank||[]).forEach((id,i)=>{if(id&&(p.rank||[])[i]===id){c+=3;if(i===0)c+=5}});
   return {a,b,c,t:a+b+c};
 }
+const ADMIN="p-audrey",isAdmin=()=>me?.id===ADMIN;
 function locked(stage){return !!(S.meta.lock||{})[stage]}
 function pickers(id,stage){
   const k=STAGES[stage].key;
@@ -452,7 +453,7 @@ function renderGrid(){
   const lk=locked(S.stage);
   $("#banner").innerHTML=S.resMode
    ?`<div class="banner res"><p><b>📺 ${S.stage==="sF"?"Touche le rang annoncé à la télé pour chaque finaliste.":"Coche les candidates annoncées à la télé."}</b> Les points se calculent tout seuls.</p><button class="btn sm gold" data-act="resoff">C'est fini</button><button class="btn sm ghost" data-act="askreset">Tout décocher</button></div>`
-   :`<div class="banner"><p>${lk?"🔒 Votes fermés, place au suspense.":"Votes ouverts : fais tes pronos avant l'annonce."}</p><button class="btn sm" data-act="lock">${lk?"🔓 Ouvrir les votes":"🔒 Fermer les votes"}</button><button class="btn sm gold" data-act="reson">📺 La télé a annoncé</button></div>`;
+   :`<div class="banner"><p>${lk?"🔒 Votes fermés, place au suspense.":"Votes ouverts : fais tes pronos avant l'annonce."}</p>${isAdmin()?`<button class="btn sm" data-act="lock">${lk?"🔓 Ouvrir les votes":"🔒 Fermer les votes"}</button>`:""}<button class="btn sm gold" data-act="reson">📺 La télé a annoncé</button></div>`;
   // couronne
   if(S.stage==="sF"){
     const show=(arr)=>RANKS.map((r,i)=>{const c=arr[i]?cand(arr[i]):null;return `<div>${esc(r)}<b>${c?esc(c.name||c.region):"—"}</b></div>`}).join("");
@@ -698,7 +699,7 @@ document.addEventListener("click",e=>{
     case "askreset":askReset();break;
     case "ed-nophoto":edit.photo="";drawEdAv();break;
     case "create":createPlayer();break;
-    case "lock":S.meta.lock={...(S.meta.lock||{}),[S.stage]:!locked(S.stage)};saveMeta();render();toast(locked(S.stage)?"Votes fermés":"Votes ouverts");break;
+    case "lock":if(!isAdmin()){toast("Seule Audrey peut ouvrir ou fermer les votes.");break}S.meta.lock={...(S.meta.lock||{}),[S.stage]:!locked(S.stage)};saveMeta();render();toast(locked(S.stage)?"Votes fermés":"Votes ouverts");break;
     case "reson":S.resMode=true;render();break;
     case "resoff":S.resMode=false;render();break;
     case "share-note":{const v=$("#myNote").value.trim();if(!v){toast("Écris d'abord une note.");break}sendMsg(v,S.open.slice(5)).then(ok=>ok&&toast("Publié dans le fil"));break}
