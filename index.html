@@ -35,7 +35,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:16px 0 10px}
 .count{font-size:28px;font-style:italic;font-weight:300}
 .count b{font-weight:500;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hint{color:var(--muted);font-size:14px;flex:1 1 200px}
+.hint{color:var(--muted);font-size:14px;flex:1 1 200px;white-space:pre-line}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--muted);background:#fff}
@@ -447,7 +447,7 @@ function renderGrid(){
   // compteur
   if(S.resMode){$("#count").innerHTML=`<b>${resSet.size}</b>/${st.max} résultats`;$("#hint").textContent=S.stage==="sF"?"Touche le rang officiel de chaque finaliste.":"Touche les candidates officiellement qualifiées."}
   else{$("#count").innerHTML=`<b>${mine.length}</b>/${st.max} choisies`;
-    $("#hint").textContent=S.stage==="sF"?"Attribue un rang de 1 (Miss France) à 5 (4e dauphine) à tes finalistes.":`🚀 fait passer ta candidate au ${st.label}. Touche la photo pour écrire tes commentaires.`}
+    $("#hint").textContent=S.stage==="sF"?"Attribue un rang de 1 (Miss France) à 5 (4e dauphine) à tes finalistes.":`🚀 Fait passer ta candidate au ${st.label} !\n✍️ Touche la photo pour écrire tes commentaires`}
   // bannière
   const lk=locked(S.stage);
   $("#banner").innerHTML=S.resMode
