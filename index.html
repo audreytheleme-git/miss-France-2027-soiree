@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pronos Miss France 2027</title>
 <meta name="theme-color" content="#04254c">
-<meta name="claude:search" content="Jeu de pronostics entre amis pour la soirée d'élection Miss France 2027 : trombinoscope des 31 candidates, choix du Top 15, du Top 5 et du classement final. Chaque joueur coche ses favorites, ajoute des coups de cœur et des notes, puis compare ses pronos aux résultats dans un classement à points. Style élégant blanc, or et bleu marine, pensé pour le téléphone.">
+<meta name="claude:search" content="Jeu de pronostics entre amis pour la soirée d'élection Miss France 2027 : trombinoscope des 31 candidates, choix du Top 12, du Top 5 et du classement final. Chaque joueur coche ses favorites, ajoute des coups de cœur et des notes, puis compare ses pronos aux résultats dans un classement à points. Style élégant blanc, or et bleu marine, pensé pour le téléphone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500&display=swap" rel="stylesheet">
 <style>
@@ -128,13 +128,30 @@ section.view{display:none}section.view.on{display:block}
 .segs span{height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:12px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.feed{display:flex;flex-direction:column;gap:10px;padding:14px 0 150px}
+.feed{display:flex;flex-direction:column;gap:10px;padding:14px 0 210px}
 .msg{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
 .msg .av{width:30px;height:30px}
 .bub{background:#fff;border:1px solid var(--line);border-radius:2px 12px 12px 12px;padding:8px 12px}
 .bub .who{font-size:14px;font-weight:700;color:var(--navy);display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
 .bub .who small{color:var(--muted);font-weight:400}
-.bub .about{font-size:13px;color:#9c7c47;font-style:italic}
+.bub .about{display:block;font-size:13px;color:#9c7c47;font-style:italic;padding:2px 0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.bub .quote{font-size:13px;color:var(--muted);border-left:3px solid var(--gold2);padding:1px 0 1px 8px;margin:2px 0 4px}
+.at{color:var(--rose)}
+.msg.me-at .bub{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose)}
+.rxrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.rx{min-height:30px;padding:0 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:14px}
+.rx[aria-pressed=true]{border-color:var(--navy);background:#eef2f8}
+.rx.add{color:var(--muted);font-size:13px}
+.rxpick{display:flex;gap:4px;margin-top:4px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:99px;width:max-content;max-width:100%}
+.rxpick[hidden]{display:none}
+.rxpick button{width:38px;height:38px;font-size:22px;border-radius:50%}
+.replybar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:0 0 6px}
+.replybar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.replybar button{width:32px;height:32px;border-radius:50%;background:var(--bg2);font-size:18px}
+.replybar[hidden],.atsug[hidden]{display:none}
+.atsug{display:flex;gap:6px;overflow-x:auto;padding:0 0 6px}
+.atsug button{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:2px 12px 2px 3px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;color:var(--navy)}
+.atb{background:#fdf0f5;border-color:var(--rose)}
 .bub p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .compose{position:fixed;left:0;right:0;bottom:calc(62px + var(--safe-b));z-index:25;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:8px 0}
 .compose form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -185,7 +202,7 @@ footer img{width:60px;display:block;margin:0 auto 8px}
       <button class="me" id="meBtn" aria-label="Mon profil"><span class="av" id="meAv">?</span><span id="meName">Qui es-tu ?</span></button>
     </div>
     <div class="stages" id="stages" role="group" aria-label="Étape du concours">
-      <button data-s="s15" aria-pressed="true">Top 15</button>
+      <button data-s="s15" aria-pressed="true">Top 12</button>
       <button data-s="s5" aria-pressed="false">Top 5</button>
       <button data-s="sF" aria-pressed="false">Couronne</button>
     </div>
@@ -198,6 +215,7 @@ footer img{width:60px;display:block;margin:0 auto 8px}
       <div class="count" id="count"></div>
       <div class="hint" id="hint"></div>
     </div>
+    <div id="atBanner"></div>
     <div class="who-bar" id="whoBar"></div>
     <div id="banner"></div>
     <div id="crownBox"></div>
@@ -220,7 +238,7 @@ footer img{width:60px;display:block;margin:0 auto 8px}
       <h2>Classement de la soirée</h2>
       <div class="lb" id="lb"></div>
       <div class="legend">
-        <span><i style="background:#8fa6ff"></i>Top 15 : 1 pt par qualifiée trouvée</span>
+        <span><i style="background:#8fa6ff"></i>Top 12 : 1 pt par qualifiée trouvée</span>
         <span><i style="background:#d8b56a"></i>Top 5 : 2 pts par qualifiée trouvée</span>
         <span><i style="background:#f29bbb"></i>Couronne : 3 pts par rang exact, +5 pour Miss France</span>
       </div>
@@ -228,7 +246,7 @@ footer img{width:60px;display:block;margin:0 auto 8px}
     <div class="panel">
       <h2>Ce que pense le groupe</h2>
       <p class="muted" style="margin-top:0">Les candidates les plus choisies par le groupe, étape par étape.</p>
-      <div class="row" id="hotStages" style="margin-bottom:10px"><button class="chip" data-s="s15">Top 15</button><button class="chip" data-s="s5">Top 5</button><button class="chip" data-s="sF">Couronne</button></div>
+      <div class="row" id="hotStages" style="margin-bottom:10px"><button class="chip" data-s="s15">Top 12</button><button class="chip" data-s="s5">Top 5</button><button class="chip" data-s="sF">Couronne</button></div>
       <div class="lb" id="hotList"></div>
     </div>
   </section>
@@ -262,9 +280,11 @@ footer img{width:60px;display:block;margin:0 auto 8px}
 
 <div class="compose" id="compose" hidden>
   <div class="wrap">
+    <div class="replybar" id="replyBar" hidden></div>
+    <div class="atsug" id="atSug" hidden></div>
     <form id="msgForm">
       <select id="msgCand" aria-label="À propos de"><option value="">Commentaire général</option></select>
-      <input id="msgText" maxlength="280" placeholder="Ton commentaire…" autocomplete="off" aria-label="Message">
+      <input id="msgText" maxlength="280" placeholder="Ton commentaire… (@ pour mentionner)" autocomplete="off" aria-label="Message">
       <button class="btn gold" type="submit">Envoyer</button>
     </form>
   </div>
@@ -298,7 +318,7 @@ const BASE = [
  ["tahiti","Tahiti","Leia Diard",22]
 ].map(([id,region,name,age],i)=>{const has=PHOTOS.includes(id);return {id,region,name,age:String(age),n:i+1,photo:has?"img/"+id+".jpg":"",credit:has?"© Benjamin Decoin / SIPA / TF1":""}});
 const COLORS=["#d9729a","#4f6bd8","#2e9e6b","#c9962f","#8d5cd6","#2a9db3","#e0704a","#04254c"];
-const STAGES={s15:{max:15,label:"Top 15",key:"p15",res:"r15"},s5:{max:5,label:"Top 5",key:"p5",res:"r5"},sF:{max:5,label:"Couronne",key:"rank",res:"rank"}};
+const STAGES={s15:{max:12,label:"Top 12",key:"p15",res:"r15"},s5:{max:5,label:"Top 5",key:"p5",res:"r5"},sF:{max:5,label:"Couronne",key:"rank",res:"rank"}};
 const RANKS=["Miss France","1re dauphine","2e dauphine","3e dauphine","4e dauphine"];
 const LS="mf27-";
 
@@ -351,10 +371,11 @@ function savePlayer(){if(!me)return;const p=myP();if(!p)return;queueWrite("playe
 function saveMeta(){queueWrite("meta/state",()=>({...S.meta}),150)}
 
 /* ---------- Logique du jeu ---------- */
+const full=k=>(S.meta[k]||[]).length>=(k==="r15"?STAGES.s15.max:STAGES.s5.max);
 function pool(stage){
   const ids=BASE.map(b=>b.id);
-  if(stage==="s5"&&S.meta.r15.length) return S.meta.r15.slice();
-  if(stage==="sF"){if(S.meta.r5.length)return S.meta.r5.slice();if(S.meta.r15.length)return S.meta.r15.slice()}
+  if(stage==="s5"&&full("r15")) return S.meta.r15.slice();
+  if(stage==="sF"){if(full("r5"))return S.meta.r5.slice();if(full("r15"))return S.meta.r15.slice()}
   return ids;
 }
 function score(p){
@@ -420,6 +441,7 @@ function render(){
   if(S.view==="feed")renderFeed();
   if(S.view==="team")renderTeam();
   if(S.open)refreshSheet();
+  checkMentions();
 }
 function renderHeader(){
   {const mp=myP()||me,ph=okPh(mp&&mp.photo)?mp.photo:"",el=$("#meAv");el.textContent=ph?"":me?initials(me.name):"?";el.style.backgroundColor=me?me.color:"var(--gold)";el.style.backgroundImage=ph?`url('${ph}')`:"none";el.style.backgroundSize="cover"}
@@ -441,7 +463,7 @@ function renderGrid(){
   renderWhoBar();
   const st=STAGES[S.stage],p=myP()||blankP(),res=S.meta[st.res]||[];
   const resSet=S.stage==="sF"?new Set((S.meta.rank||[]).filter(Boolean)):new Set(res);
-  const hasRes=resSet.size>0;
+  const hasRes=S.stage!=="sF"&&resSet.size>=st.max; // « Éliminée » seulement quand toutes les qualifiées sont cochées
   const ids=new Set(pool(S.stage));
   let list=all().filter(c=>ids.has(c.id)||S.stage==="s15");
   const mine=S.stage==="sF"?(p.rank||[]).filter(Boolean):(p[st.key]||[]);
@@ -470,7 +492,7 @@ function renderGrid(){
     const picked=mine.includes(c.id),inPool=ids.has(c.id);
     const q=resSet.has(c.id),out=hasRes&&!q&&S.stage!=="sF"||(!inPool);
     const who=pickers(c.id,S.stage).map(([,pl])=>`${avH(pl,"i",`title="${esc(pl.name)}"`)}`).join("");
-    let tag="";if(hasRes&&S.stage!=="sF")tag=q?'<span class="tag ok">✅ Qualifiée</span>':'<span class="tag ko">Éliminée</span>';
+    let tag="";if(S.stage!=="sF")tag=q?'<span class="tag ok">✅ Qualifiée</span>':hasRes?'<span class="tag ko">Éliminée</span>':"";
     if(S.stage==="sF"){const ri=(S.meta.rank||[]).indexOf(c.id);if(ri>=0)tag=`<span class="tag ok">${esc(RANKS[ri])}</span>`}
     let action;
     if(S.stage==="sF"){
@@ -492,7 +514,7 @@ function renderBoard(){
   const rows=Object.entries(S.players).map(([id,p])=>({id,p,s:score(p)})).sort((a,b)=>b.s.t-a.s.t||a.p.name.localeCompare(b.p.name));
   const max=Math.max(1,...rows.map(r=>r.s.t));
   $("#lb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lbr"><span class="pos">${i+1}</span>${avH(r.p)}
-    <div><b>${esc(r.p.name)}</b>${r.id===me?.id?' <span class="muted">(moi)</span>':""}<div class="muted">${teamOf(r.p)?esc(teamOf(r.p))+" · ":""}${(r.p.p15||[]).length}/15 · ${(r.p.p5||[]).length}/5 · ${(r.p.rank||[]).filter(Boolean).length}/5 rangs</div>
+    <div><b>${esc(r.p.name)}</b>${r.id===me?.id?' <span class="muted">(moi)</span>':""}<div class="muted">${teamOf(r.p)?esc(teamOf(r.p))+" · ":""}${(r.p.p15||[]).length}/12 · ${(r.p.p5||[]).length}/5 · ${(r.p.rank||[]).filter(Boolean).length}/5 rangs</div>
     <div class="segs" style="width:${Math.max(4,r.s.t/max*100)}%">${r.s.t?`<span style="background:#8fa6ff;width:${r.s.a/r.s.t*100}%"></span><span style="background:#d8b56a;width:${r.s.b/r.s.t*100}%"></span><span style="background:#f29bbb;width:${r.s.c/r.s.t*100}%"></span>`:""}</div></div>
     <span class="tot">${r.s.t}<small> pts</small></span></div>`).join(""):`<p class="empty-st">Personne n'a encore rejoint la partie.</p>`;
   const ts=teams();
@@ -504,14 +526,60 @@ function renderBoard(){
 }
 
 /* ---------- Fil ---------- */
+const EMOJIS=["😍","😂","👏","🔥","😱","👑"];
+let feedN=0;
+const nameRe=()=>{const ns=Object.values(S.players).map(p=>p.name).filter(Boolean).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return ns.length?new RegExp("@("+ns.join("|")+")(?![\\p{L}])","giu"):null};
+const mentionsMe=m=>!!(me&&m.who!==me.id&&m.text&&new RegExp("@"+me.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\\p{L}])","iu").test(m.text));
+function fmtText(t){const re=nameRe();const e=esc(t);if(!re)return e;return e.replace(new RegExp(re.source.replace(/&/g,"&amp;"),"giu"),x=>`<b class="at">${x}</b>`)}
 function renderFeed(){
-  S.seenMsgs=S.msgs.length;renderHeader();
-  const box=$("#feed");
+  S.seenMsgs=S.msgs.length;renderHeader();markMentionsSeen();
+  const box=$("#feed"),byId={};S.msgs.forEach(m=>{if(m.id)byId[m.id]=m});
   box.innerHTML=S.msgs.length?S.msgs.slice().sort((a,b)=>a.ts-b.ts).map(m=>{
-    const c=m.cand?cand(m.cand):null;const t=new Date(m.ts);
-    return `<div class="msg">${avH(S.players[m.who]||m)}<div class="bub"><div class="who">${esc(m.name)}<small>${t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</small></div>${c?`<div class="about">à propos de Miss ${esc(c.region)}</div>`:""}<p>${esc(m.text)}</p></div></div>`}).join("")
+    const c=m.cand?cand(m.cand):null;const t=new Date(m.ts);const re=m.re||{};
+    const rp=m.reply&&m.reply.id?(byId[m.reply.id]||m.reply):null;
+    const chips=EMOJIS.filter(e=>(re[e]||[]).length).map(e=>`<button class="rx" data-react="${esc(m.id)}" data-emo="${e}" aria-pressed="${!!me&&(re[e]||[]).includes(me.id)}" title="${esc((re[e]||[]).map(id=>S.players[id]?.name||"?").join(", "))}">${e} ${(re[e]||[]).length}</button>`).join("");
+    return `<div class="msg${mentionsMe(m)?" me-at":""}" id="m-${esc(m.id||"")}">${avH(S.players[m.who]||m)}<div><div class="bub"><div class="who">${esc(m.name)}<small>${t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</small></div>${rp?`<div class="quote">↩ ${esc(rp.name)} : ${esc(String(rp.text||"").slice(0,80))}</div>`:""}${c?`<button class="about" data-open="${esc(c.id)}">📍 Miss ${esc(c.region)} › voir sa fiche</button>`:""}<p>${fmtText(m.text)}</p></div>
+     ${m.id?`<div class="rxrow">${chips}<button class="rx add" data-rxpick="${esc(m.id)}" aria-label="Réagir">☺ +</button><button class="rx add" data-reply="${esc(m.id)}">Répondre</button></div><div class="rxpick" id="rp-${esc(m.id)}" hidden>${EMOJIS.map(e=>`<button data-react="${esc(m.id)}" data-emo="${e}">${e}</button>`).join("")}</div>`:""}</div></div>`}).join("")
    :`<p class="empty-st">Le fil est vide. Lance la discussion : robe, discours, chorégraphie…</p>`;
-  requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight));
+  if(S.msgs.length!==feedN){feedN=S.msgs.length;requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight))}
+  renderReplyBar();
+}
+async function saveMsg(m){
+  const {id,...data}=m;
+  try{if(db)await db.doc("msgs/"+id).set(data);else saveLocal()}catch(e){handleErr(e)}
+}
+function react(id,emo){
+  if(!requireMe())return;const m=S.msgs.find(x=>x.id===id);if(!m)return;
+  const re={...(m.re||{})},arr=(re[emo]||[]).slice(),i=arr.indexOf(me.id);
+  i>=0?arr.splice(i,1):arr.push(me.id);if(arr.length)re[emo]=arr;else delete re[emo];
+  m.re=re;render();saveMsg(m);
+}
+function renderReplyBar(){
+  const b=$("#replyBar");if(!b)return;const m=S.replyTo&&S.msgs.find(x=>x.id===S.replyTo);
+  b.hidden=!m;b.innerHTML=m?`<span>↩ Réponse à <b>${esc(m.name)}</b> : ${esc(String(m.text).slice(0,60))}</span><button type="button" data-act="noreply" aria-label="Annuler la réponse">×</button>`:"";
+}
+/* @mentions */
+function mentionSeenKey(){return "atseen-"+(me?.id||"")}
+function markMentionsSeen(){if(!me)return;const mx=Math.max(0,...S.msgs.filter(mentionsMe).map(m=>m.ts));if(mx)store(mentionSeenKey(),mx);$("#atBanner")&&($("#atBanner").innerHTML="")}
+function checkMentions(){
+  if(!me)return;const seen=load(mentionSeenKey())||0;
+  const fresh=S.msgs.filter(m=>mentionsMe(m)&&m.ts>seen).sort((a,b)=>b.ts-a.ts);
+  const el=$("#atBanner");if(!el)return;
+  if(!fresh.length||S.view==="feed"){el.innerHTML="";return}
+  const m=fresh[0];
+  el.innerHTML=`<div class="banner atb"><p>📣 <b>${esc(m.name)}</b> t'a mentionnée${fresh.length>1?` (+${fresh.length-1})`:""} : « ${esc(String(m.text).slice(0,70))} »</p><button class="btn sm gold" data-act="gofeed">Voir</button></div>`;
+  if(S.lastAt!==m.ts){S.lastAt=m.ts;try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+}
+function mentionSuggest(){
+  const inp=$("#msgText"),box=$("#atSug");if(!inp||!box)return;
+  const v=inp.value.slice(0,inp.selectionStart),mt=v.match(/@([\p{L}\-']*)$/u);
+  if(!mt){box.hidden=true;return}
+  const q=mt[1].toLowerCase(),ps=Object.values(S.players).filter(p=>p.name&&p.name.toLowerCase().startsWith(q)&&p.name!==me?.name);
+  box.hidden=!ps.length;box.innerHTML=ps.map(p=>`<button type="button" data-at="${esc(p.name)}">${avH(p)}${esc(p.name)}</button>`).join("");
+}
+function insertMention(name){
+  const inp=$("#msgText"),pos=inp.selectionStart,v=inp.value,before=v.slice(0,pos).replace(/@([\p{L}\-']*)$/u,"@"+name+" ");
+  inp.value=before+v.slice(pos);inp.focus();inp.setSelectionRange(before.length,before.length);$("#atSug").hidden=true;
 }
 function fillCandSelect(){
   const sel=$("#msgCand"),v=sel.value;
@@ -520,10 +588,13 @@ function fillCandSelect(){
 }
 async function sendMsg(text,candId){
   if(!requireMe())return false;
-  const m={who:me.id,name:me.name,color:me.color,text:text.slice(0,280),cand:candId||"",ts:Date.now()};
+  const m={who:me.id,name:me.name,color:me.color,text:text.slice(0,280),cand:candId||"",ts:Date.now(),re:{}};
+  const rp=S.replyTo&&S.msgs.find(x=>x.id===S.replyTo);if(rp)m.reply={id:rp.id,name:rp.name,text:String(rp.text).slice(0,80)};
+  const id="m"+m.ts.toString(36)+Math.random().toString(36).slice(2,6);
   try{
-    if(db)await db.collection("msgs").add(m);
-    else{S.msgs.push(m);saveLocal();render()}
+    if(db)await db.doc("msgs/"+id).set(m);
+    else{S.msgs.push({id,...m});saveLocal();render()}
+    S.replyTo=null;renderReplyBar();
     return true;
   }catch(e){handleErr(e);return false}
 }
@@ -638,7 +709,7 @@ function refreshSheet(){
   const acts=$("#shActs");if(!acts)return;
   const in15=(p.p15||[]).includes(id),in5=(p.p5||[]).includes(id),r=(p.rank||[]).indexOf(id),h=(p.hearts||[]).includes(id);
   acts.innerHTML=`<button class="btn ${h?"gold":""}" data-heart="${id}">${h?"♥ Coup de cœur":"♡ Coup de cœur"}</button>
-   <div class="muted">Mes pronos : ${in15?"Top 15 ✓":"pas dans mon Top 15"}${in5?" · Top 5 ✓":""}${r>=0?" · "+esc(RANKS[r]):""}</div>
+   <div class="muted">Mes pronos : ${in15?"Top 12 ✓":"pas dans mon Top 12"}${in5?" · Top 5 ✓":""}${r>=0?" · "+esc(RANKS[r]):""}</div>
 `;
   const notes=Object.entries(S.players).filter(([pid,pl])=>pid!==me?.id&&(pl.notes||{})[id]).map(([,pl])=>`<div class="note"><b style="color:${esc(pl.color)};-webkit-text-fill-color:currentColor">${esc(pl.name)}</b><div>${esc(pl.notes[id])}</div></div>`);
   $("#shNotes").innerHTML=notes.join("")||'<p class="muted">Personne d\'autre n\'a encore écrit sur elle.</p>';
@@ -680,6 +751,10 @@ document.addEventListener("click",e=>{
   if(d.rank){setRank(d.id,+d.rank);return}
   if(d.heart){toggleHeart(d.heart);return}
   if(d.open){candSheet(d.open);return}
+  if(d.react){react(d.react,d.emo);const pk=$("#rp-"+CSS.escape(d.react));if(pk)pk.hidden=true;return}
+  if(d.rxpick){const pk=$("#rp-"+CSS.escape(d.rxpick));if(pk)pk.hidden=!pk.hidden;return}
+  if(d.reply){if(!requireMe())return;S.replyTo=d.reply;renderReplyBar();$("#msgText").focus();return}
+  if(d.at){insertMention(d.at);return}
   if(d.join){joinPlayer(d.join);return}
   if(d.ncol){t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));return}
   if(d.editp){openEditP(d.editp);return}
@@ -696,6 +771,8 @@ document.addEventListener("click",e=>{
     case "addp":openEditP(null);break;
     case "addteam":addTeam();break;
     case "who":openWho();break;
+    case "noreply":S.replyTo=null;renderReplyBar();break;
+    case "gofeed":document.querySelector('#tabs [data-v=feed]').click();break;
     case "askreset":askReset();break;
     case "ed-nophoto":edit.photo="";drawEdAv();break;
     case "create":createPlayer();break;
@@ -720,6 +797,7 @@ $("#q").addEventListener("input",e=>{S.q=e.target.value;renderGrid()});
 let noteT;
 document.addEventListener("input",e=>{
   if(e.target.id==="edPName"){drawEdAv();return}
+  if(e.target.id==="msgText"){mentionSuggest();return}
   if(e.target.id!=="myNote"||!S.open)return;
   const id=S.open.slice(5);clearTimeout(noteT);
   noteT=setTimeout(()=>{if(!requireMe())return;const p=myP();p.notes={...(p.notes||{}),[id]:e.target.value.slice(0,600)};savePlayer()},500);
@@ -732,7 +810,7 @@ $("#msgForm").addEventListener("submit",async e=>{
 /* ---------- Connexion aux données partagées ---------- */
 function startLocal(){
   S.local=true;S.ready=true;const L=load("local");
-  if(L){Object.assign(S,{players:L.players||{},meta:{...S.meta,...(L.meta||{})},msgs:L.msgs||[],photos:L.photos||{},cands:L.cands||{}})}
+  if(L){Object.assign(S,{players:L.players||{},meta:{...S.meta,...(L.meta||{})},msgs:(L.msgs||[]).map((m,i)=>m.id?m:{...m,id:"l"+i+"_"+m.ts}),photos:L.photos||{},cands:L.cands||{}})}
   if(me&&!S.players[me.id]){S.players[me.id]={...blankP(),name:me.name,color:me.color}}
   $("#status").textContent="Mode hors ligne : tes pronos restent sur ce téléphone.";$("#status").className="status warn";
   render();if(!me)openWho();
@@ -775,7 +853,7 @@ async function connect(){
     render();
   },onErr);
   db.collection("msgs").orderBy("ts","desc").limit(200).onSnapshot(snap=>{
-    S.msgs=snap.docs.map(d=>d.data());if(S.view==="feed")S.seenMsgs=S.msgs.length;render();
+    S.msgs=snap.docs.map(d=>({...d.data(),id:d.id}));if(S.view==="feed")S.seenMsgs=S.msgs.length;render();checkMentions();
   },onErr);
 }
 S.seenMsgs=0;
