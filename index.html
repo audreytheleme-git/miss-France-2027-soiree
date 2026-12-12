@@ -241,7 +241,7 @@ footer img{width:60px;display:block;margin:0 auto 8px}
     <div class="panel">
       <h2>Mon profil</h2>
       <div class="row" id="myCard" style="margin-bottom:12px"></div>
-      <div class="row"><button class="btn gold" id="pEdit">Modifier mon profil</button><button class="btn ghost" id="pSwitch">Changer de joueur</button></div>
+      <div class="row"><button class="btn gold" id="pEdit">Modifier mon profil</button><button class="btn ghost" id="pSwitch">Changer de profil</button></div>
     </div>
     <div class="panel">
       <h2>Les équipes</h2>
@@ -447,7 +447,7 @@ function renderGrid(){
   // compteur
   if(S.resMode){$("#count").innerHTML=`<b>${resSet.size}</b>/${st.max} résultats`;$("#hint").textContent=S.stage==="sF"?"Touche le rang officiel de chaque finaliste.":"Touche les candidates officiellement qualifiées."}
   else{$("#count").innerHTML=`<b>${mine.length}</b>/${st.max} choisies`;
-    $("#hint").textContent=S.stage==="sF"?"Attribue un rang de 1 (Miss France) à 5 (4e dauphine) à tes finalistes.":`🚀 fait passer ta candidate au ${st.label} (${st.max} max, ça compte pour les points). Clique sur le ♥ pour sauvegarder tes favorites. Touche la photo pour écrire tes commentaires.`}
+    $("#hint").textContent=S.stage==="sF"?"Attribue un rang de 1 (Miss France) à 5 (4e dauphine) à tes finalistes.":`🚀 fait passer ta candidate au ${st.label}. Touche la photo pour écrire tes commentaires.`}
   // bannière
   const lk=locked(S.stage);
   $("#banner").innerHTML=S.resMode
@@ -559,7 +559,8 @@ function openEditP(id){
    <div class="field" id="edColF"><label>Couleur (si pas de photo)</label><div class="colors">${COLORS.map(c=>`<button style="background:${c}" data-ecol="${c}" aria-pressed="${c===p.color}" aria-label="Couleur"></button>`).join("")}</div></div>
    <div class="field"><label>Équipe</label><input id="edTeam" type="hidden" value="${esc(teamOf(p))}">
     ${teams().length?`<div class="row" style="margin-top:4px">${["",...teams()].map(t=>`<button class="chip" data-tm="${esc(t)}" aria-pressed="${t===teamOf(p)}">${t?esc(t):"Sans équipe"}</button>`).join("")}</div>`:'<p class="muted" style="margin:0">Pas encore d\'équipe : crée-les dans l\'onglet Joueurs & équipes, section « Les équipes ».</p>'}</div>
-   <button class="btn gold" data-act="ed-save" style="width:100%">${isNew?"Ajouter":"Enregistrer"}</button>`,"editp");
+   <button class="btn gold" data-act="ed-save" style="width:100%">${isNew?"Ajouter":"Enregistrer"}</button>
+   ${!isNew&&id===me?.id?`<button class="btn ghost" data-act="who" style="width:100%;margin-top:8px">Ce n'est pas toi ? Changer de profil</button>`:""}`,"editp");
   drawEdAv();
 }
 function drawEdAv(){const el=$("#edAv");if(!el)return;const cf=$("#edColF");if(cf)cf.style.display=edit.photo?"none":"";el.innerHTML=avH({...edit,name:$("#edPName")?.value||edit.name});el.firstChild.style.cssText+=";width:64px;height:64px;font-size:22px"}
@@ -623,8 +624,9 @@ function candSheet(id){
   const p=myP()||blankP();
   openSheet(`<div class="hd"><h2><span class="reg" style="display:block;font-style:normal;color:var(--navy);-webkit-text-fill-color:var(--navy)">Miss ${esc(c.region)} · n°${c.n}</span><span id="shName">${esc(c.name||"Nom à compléter")}</span></h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
    <div class="big"><div><div class="ph">${photoHTML(c)}</div><div class="credit">${esc(c.credit)}</div></div><div class="acts" id="shActs"></div></div>
-   <div class="field"><label for="myNote">Mon carnet sur Miss ${esc(c.region)}</label><textarea id="myNote" maxlength="600" placeholder="Robe, défilé, discours, réponse au jury…">${esc((p.notes||{})[id]||"")}</textarea></div>
-   <div class="row" style="margin-bottom:14px"><button class="btn sm" data-act="share-note">Publier aussi dans le fil</button></div>
+   ${me&&myP()?`<div class="field"><label for="myNote">Mon carnet sur Miss ${esc(c.region)} <span class="muted" style="font-weight:400">(${esc(me.name)})</span></label><textarea id="myNote" maxlength="600" placeholder="Robe, défilé, discours, réponse au jury…">${esc((p.notes||{})[id]||"")}</textarea></div>
+   <div class="row" style="margin-bottom:14px"><button class="btn sm" data-act="share-note">Publier aussi dans le fil</button></div>`
+   :`<div class="banner" style="margin-bottom:14px"><p>Pour commenter, dis-nous d'abord qui tu es.</p><button class="btn sm gold" data-act="who">Choisir mon profil</button></div>`}
    <h3 style="font-size:17px">Les notes du groupe</h3><div class="notes" id="shNotes"></div>
 `,"cand:"+id);
   refreshSheet();
@@ -692,6 +694,7 @@ document.addEventListener("click",e=>{
     case "ed-save":saveEditP();break;
     case "addp":openEditP(null);break;
     case "addteam":addTeam();break;
+    case "who":openWho();break;
     case "askreset":askReset();break;
     case "ed-nophoto":edit.photo="";drawEdAv();break;
     case "create":createPlayer();break;
