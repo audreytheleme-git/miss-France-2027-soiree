@@ -195,6 +195,8 @@ section.view{display:none}section.view.on{display:block}
 .big{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:14px;margin-bottom:14px}
 .big .ph{border-radius:8px;overflow:hidden;position:relative;aspect-ratio:3/4;background:linear-gradient(170deg,#f6efe0,#e9dcc0)}
 .big .acts{display:flex;flex-direction:column;gap:8px}
+.notest{margin:0 0 14px;font-size:14px;color:var(--muted);min-height:1.2em}
+.notest.ok{color:var(--ok);font-weight:600}.notest.dirty{color:#b26b00}
 .credit{font-size:12px;color:var(--muted);margin-top:4px}
 .notes{display:grid;gap:8px;margin-top:8px}
 .note{background:var(--bg2);border-radius:6px;padding:8px 12px;font-size:15px}
@@ -738,7 +740,8 @@ function candSheet(id){
   openSheet(`<div class="hd"><h2><span class="reg" style="display:block;font-style:normal;color:var(--navy);-webkit-text-fill-color:var(--navy)">Miss ${esc(c.region)} · n°${c.n}</span><span id="shName">${esc(c.name||"Nom à compléter")}</span></h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
    <div class="big"><div><div class="ph">${photoHTML(c)}</div><div class="credit">${esc(c.credit)}</div></div><div class="acts" id="shActs"></div></div>
    ${me&&myP()?`<div class="field"><label for="myNote">Mon carnet sur Miss ${esc(c.region)} <span class="muted" style="font-weight:400">(${esc(me.name)})</span></label><textarea id="myNote" maxlength="600" placeholder="Robe, défilé, discours, réponse au jury…">${esc((p.notes||{})[id]||"")}</textarea></div>
-   <div class="row" style="margin-bottom:14px"><button class="btn sm" data-act="share-note">Publier aussi dans le fil</button></div>`
+   <div class="row" style="margin-bottom:6px"><button class="btn gold" data-act="save-note" id="saveNote">Enregistrer</button><button class="btn sm" data-act="share-note">Publier aussi dans le fil</button></div>
+   <p class="notest" id="noteSt">${(p.notes||{})[id]?"✓ Enregistré":""}</p>`
    :`<div class="banner" style="margin-bottom:14px"><p>Pour commenter, dis-nous d'abord qui tu es.</p><button class="btn sm gold" data-act="who">Choisir mon profil</button></div>`}
    <h3 style="font-size:17px">Les notes du groupe</h3><div class="notes" id="shNotes"></div>
 `,"cand:"+id);
@@ -825,7 +828,8 @@ document.addEventListener("click",e=>{
     case "lock":if(!isAdmin()){toast("Seule Audrey peut ouvrir ou fermer les votes.");break}S.meta.lock={...(S.meta.lock||{}),[S.stage]:!locked(S.stage)};saveMeta();render();toast(locked(S.stage)?"Votes fermés":"Votes ouverts");break;
     case "reson":S.resMode=true;render();break;
     case "resoff":S.resMode=false;render();break;
-    case "share-note":{const v=$("#myNote").value.trim();if(!v){toast("Écris d'abord une note.");break}sendMsg(v,S.open.slice(5)).then(ok=>ok&&toast("Publié dans le fil"));break}
+    case "save-note":saveNote();break;
+    case "share-note":{const v=$("#myNote").value.trim();if(!v){toast("Écris d'abord un commentaire.");break}const b=t;b.disabled=true;sendMsg(v,S.open.slice(5)).then(ok=>{b.disabled=false;if(ok){toast("Publié dans le fil ✓");b.textContent="✓ Publié dans le fil"}});break}
     case "confirm-reset":S.meta={...S.meta,r15:[],r5:[],rank:["","","","",""]};saveMeta();closeSheet();render();toast("Résultats effacés");break;
   }
 });
@@ -842,13 +846,25 @@ const askReset=()=>openSheet(`<div class="hd"><h2>Tout décocher ?</h2><button c
 $("#q").addEventListener("input",e=>{S.q=e.target.value;syncClr();renderGrid()});
 function syncClr(){document.querySelectorAll(".clr").forEach(b=>{const i=document.getElementById(b.dataset.clr);b.hidden=!(i&&i.value)})}
 let noteT;
+async function saveNote(){
+  if(!requireMe()||!S.open||!S.open.startsWith("cand:"))return;
+  const id=S.open.slice(5),v=$("#myNote").value.trim().slice(0,600),p=myP(),btn=$("#saveNote"),st=$("#noteSt");
+  const notes={...(p.notes||{})};if(v)notes[id]=v;else delete notes[id];p.notes=notes;
+  if(btn){btn.disabled=true;btn.textContent="Enregistrement…"}
+  try{
+    if(db)await db.doc("players/"+me.id).set({...p});else saveLocal();
+    if(st){st.className="notest ok";st.textContent="✓ Enregistré"}
+    toast("Enregistré ✓");
+  }catch(e){handleErr(e);if(st){st.className="notest dirty";st.textContent="⚠️ Pas enregistré, réessaie"}}
+  if(btn){btn.disabled=false;btn.textContent="Enregistrer"}
+}
 document.addEventListener("input",e=>{
   if(e.target.id==="edPName"){drawEdAv();return}
   if(e.target.id==="msgText"){mentionSuggest();return}
   if(e.target.id==="emoQ"){syncClr();emoSearch(e.target.value);return}
   if(e.target.id!=="myNote"||!S.open)return;
-  const id=S.open.slice(5);clearTimeout(noteT);
-  noteT=setTimeout(()=>{if(!requireMe())return;const p=myP();p.notes={...(p.notes||{}),[id]:e.target.value.slice(0,600)};savePlayer()},500);
+  const id=S.open.slice(5),saved=((myP()||{}).notes||{})[id]||"";
+  const st=$("#noteSt");if(st){const dirty=e.target.value.trim()!==saved.trim();st.className="notest"+(dirty?" dirty":"");st.textContent=dirty?"":saved?"✓ Enregistré":""}
 });
 $("#msgForm").addEventListener("submit",async e=>{
   e.preventDefault();const t=$("#msgText").value.trim();if(!t)return;
