@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--bg2:#faf6ee;--card:#fff;--line:#e6d8bd;--ink:#1d2541;--muted:#6d7287;--gold:#be975f;--gold2:#e7dbbf;--goldg:linear-gradient(100deg,#e2cf9e 0%,#c5a46c 45%,#a8854f 100%);--navy:#04254c;--rose:#d9729a;--ok:#2e9e6b;--ko:#c0504d;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+:root{color-scheme:light;--bg:#fff;--bg2:#faf6ee;--card:#fff;--line:#e6d8bd;--ink:#1d2541;--muted:#5c6176;--gold:#be975f;--gold2:#e7dbbf;--goldg:linear-gradient(100deg,#e2cf9e 0%,#c5a46c 45%,#a8854f 100%);--goldb:linear-gradient(100deg,#b59058 0%,#9c7a44 50%,#866638 100%);--navy:#04254c;--rose:#d9729a;--ok:#2e9e6b;--ko:#c0504d;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",Optima,Candara,sans-serif;overflow-x:clip;min-height:100dvh;padding-bottom:calc(72px + var(--safe-b))}
@@ -24,19 +24,29 @@ h2::before,h3::before{content:"✦ ";font-style:normal}
 header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:var(--safe-t)}
 .top{display:flex;align-items:center;gap:10px;padding:8px 0 6px}
 .top img{flex:none;width:52px;height:auto;display:block}
-.top h1{font-size:clamp(21px,5.6vw,30px)}
+.top h1{font-size:clamp(19px,5.2vw,30px);white-space:nowrap}@media(max-width:400px){.top{gap:6px}.home{gap:6px}.home img{height:38px!important}.me{max-width:34vw}.help{width:32px!important;height:32px!important}}
 .home{flex:1;display:flex;align-items:center;gap:10px;padding:0;text-align:left;min-width:0}
+.help{flex:none;width:32px;height:32px;border-radius:50%;border:0;color:#7f6234;font-weight:700;font-size:16px;line-height:1;background:#f6efe1}.help:hover{background:#efe3cb}
 .me{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:99px;font-size:14px;font-weight:500;max-width:40vw;color:var(--navy)}
 .me span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;font-style:normal}
 .stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin:0 -14px}
 .stages button{min-height:44px;font-weight:500;font-size:15px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
-.stages button[aria-pressed=true]{color:var(--navy);border-bottom-color:var(--gold);font-weight:700}
+.stages{gap:6px;padding:6px 0 8px;margin:0!important;border-top:1px solid var(--line)}.stages button{flex-direction:column;gap:0;min-height:50px;border:1px solid var(--line)!important;border-radius:10px;background:#fff;line-height:1.15;padding:4px 2px}.stages .sic{font-size:18px;filter:grayscale(1);opacity:.55}.stages small{display:block;font-size:10px;text-transform:none;letter-spacing:0}
+.stages button[aria-pressed=true]{color:#fff;background:var(--navy);border-color:var(--navy)!important;font-weight:700;box-shadow:0 0 0 2px var(--gold) inset,0 3px 8px rgba(4,37,76,.25)}.stages button[aria-pressed=true] .sic{filter:none;opacity:1}.stages button[aria-pressed=true] small{color:var(--gold)}
 .stages small{font-size:11px;text-transform:none;letter-spacing:0;color:var(--gold)}
 .bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:16px 0 10px}
 .count{font-size:28px;font-style:italic;font-weight:300}
 .count b{font-weight:500;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hint{color:var(--muted);font-size:14px;flex:1 1 200px;white-space:pre-line}
+.topfix{position:sticky;top:var(--hh,0px);z-index:15;background:var(--bg);margin:0 -14px;padding:0 14px;box-shadow:0 6px 8px -8px rgba(4,37,76,.25)}@media(max-width:400px){.topfix{margin:0 -10px;padding:0 10px}}.topfix .bar{padding:12px 0 0;gap:0 12px}.topfix .count{font-size:24px;line-height:1.2}.topfix .hint{font-size:13.5px;line-height:1.35}.topfix .row{margin:14px 0 14px!important}.topfix .sbox{flex:0 1 300px;max-width:300px}.topfix .search{min-height:40px;font-size:16px}.topfix .chips{padding-bottom:8px}.chip .nb{font-weight:400;opacity:.7;margin-left:3px}.pick.maxed{opacity:.45}
+.frow{display:flex;align-items:center;gap:10px;padding-bottom:14px}.frow .chips{padding-bottom:0;flex:1;min-width:0}
+.frow .count{flex:none;display:flex;flex-direction:column;align-items:center;line-height:1;font-size:22px;padding-right:10px;border-right:1px solid var(--line)}.frow .count small{font-size:11px;font-style:normal;color:var(--muted);margin-top:2px;letter-spacing:.02em}
+.adminbar{display:inline-flex;max-width:100%;align-items:center;gap:6px;padding:5px 6px;margin:12px 0 0;background:#f6f8fc;border:1px dashed #9fb0c8;border-radius:12px}.adminbar .btn.sm{flex:0 1 auto;min-width:0;min-height:32px;padding:0 10px;font-size:13px;white-space:nowrap;border-radius:99px}.sw{display:inline-flex;align-items:center;gap:6px}.sw{padding-left:6px!important}.sw .knob{width:26px;height:16px;border-radius:99px;background:#c9ced9;position:relative;flex:none;transition:background .2s}.sw .knob::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .2s}.sw[aria-checked=true] .knob{background:var(--ok)}.sw[aria-checked=true] .knob::after{left:12px}
+.adm.ico{flex:none;width:26px;height:26px;padding:0;margin:0;display:grid;place-items:center;font-size:15px}.myteam{margin-top:14px}.myteam b{display:block;font-size:15px;color:var(--navy);margin-bottom:6px}
+.admline{margin:0 0 14px;padding:8px 10px;border:1px dashed #9fb0c8;border-radius:10px;background:#f6f8fc;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.admline .btn.sm{min-height:28px;padding:0;font-size:14px}
+.admbox{margin-top:12px;padding:10px 12px;border:1px dashed #9fb0c8;border-radius:10px;background:#f6f8fc}.admbox p{margin:0 0 8px;font-size:14px}
+.adm{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--navy);border-radius:99px;padding:2px 8px;margin-right:4px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--muted);background:#fff}
@@ -64,9 +74,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .clr[hidden]{display:none}
 .search{flex:1 1 160px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:#fff;padding:0 16px;font-size:16px}
 .btn{min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--line);font-weight:500;font-size:15px;background:#fff;color:var(--navy)}
-.btn.gold{background:var(--goldg);color:#fff;border:0;text-shadow:0 1px 1px rgba(80,55,20,.35)}
+.btn.gold{background:var(--goldb);color:#fff;border:0;text-shadow:0 1px 1px rgba(40,25,5,.35)}
 .btn.navy{background:var(--navy);color:#fff;border:0}
-.btn.ghost{background:none;border-color:transparent}
+.btn.ghost{background:none;border-color:transparent;padding-left:4px;padding-right:4px;color:#7f6234;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .btn[disabled]{opacity:.45;cursor:default}
 .banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;margin-bottom:14px;font-size:15px;background:#fff;border:1px solid var(--line)}
@@ -90,7 +100,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .heart[aria-pressed=true] svg{fill:var(--rose);stroke:var(--rose)}
 .info{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
 .reg{font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;line-height:1.2}
-.nm{font-style:italic;font-size:18px;line-height:1.15;color:#9c7c47}
+.nm{font-style:italic;font-size:18px;line-height:1.15;color:#7f6234}
 .nm .muted{font-style:normal}
 .nm.empty{color:var(--muted);font-size:15px}
 .who-bar{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}.who-bar::-webkit-scrollbar{display:none}
@@ -105,7 +115,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .dots i{width:20px;height:20px;border-radius:50%;margin-right:-5px;border:2px solid #fff;font:700 10px/16px "Alegreya Sans",sans-serif;text-align:center;color:#fff;font-style:normal}
 .pick{width:100%;min-height:44px;border-radius:6px;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;gap:6px;color:#8a6a35;font-weight:700;font-size:14px;line-height:1.1;padding:4px 6px;text-align:center}
 .pick svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pick[aria-pressed=true]{background:var(--goldg);border-color:transparent;color:#fff}
+.pick[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .pick.res{border-color:var(--ok);color:var(--ok)}.pick.res[aria-pressed=true]{background:var(--ok);color:#fff}
 .pick[disabled]{opacity:.35}
 .ranks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
@@ -122,10 +132,10 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .pph img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
 .pph .ini small{display:none}.pph .ini{font-size:20px}
 .pph.empty{display:grid;place-items:center;font-size:26px;font-style:italic;color:var(--gold);border-style:dashed;border-color:var(--gold2)}
-.pnm{font-size:11px;font-weight:700;color:var(--navy);text-align:center;line-height:1.15;margin:4px 0 3px;min-height:2.3em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-style:italic;font-size:13px;color:#9c7c47;overflow-wrap:anywhere}
+.pnm{font-size:11px;font-weight:700;color:var(--navy);text-align:center;line-height:1.15;margin:4px 0 3px;min-height:2.3em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-style:italic;font-size:13px;color:#7f6234;overflow-wrap:anywhere}
 .pstep{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;color:#fff;border-radius:4px 4px 0 0;background:var(--navy)}
 .pstep b{font-size:18px;line-height:1.1}.pstep small{font-size:10px;opacity:.85;white-space:nowrap}
-.p1 .pstep{height:80px;background:var(--goldg)}.p1 .pstep b{font-size:24px}
+.p1 .pstep{height:80px;background:var(--goldb)}.p1 .pstep b{font-size:24px}
 .p2 .pstep{height:60px}.p3 .pstep{height:46px}
 .p4 .pstep,.p5 .pstep{height:26px;background:#5a6f8f}.p4 .pstep small,.p5 .pstep small{display:none}
 .p4 .pnm,.p5 .pnm{font-size:11px}
@@ -143,10 +153,10 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .ff.back h4{margin:14px 0 6px;font-size:14px;color:var(--navy)}
 .rc-hd{text-align:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .rc-hd .nm{font-size:22px}
-.rc-off{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:99px;background:var(--goldg);color:#fff;font-weight:700;font-size:14px}
+.rc-off{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:99px;background:var(--goldb);color:#fff;font-weight:700;font-size:14px}
 .rws{display:flex;flex-wrap:wrap;gap:6px}
 .rw{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 2px;border-radius:99px;background:var(--bg2);font-size:14px;font-weight:600;color:var(--navy)}
-.rw .av{width:24px;height:24px;font-size:10px}.rw small{font-weight:400;color:#9c7c47}
+.rw .av{width:24px;height:24px;font-size:10px}.rw small{font-weight:400;color:#7f6234}
 .fx{position:fixed;top:calc(12px + var(--safe-t));right:12px;z-index:56;background:#fff}
 .crown{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
 .crown div{background:#fff;border:1px solid var(--line);padding:8px 6px;text-align:center;font-size:12px;color:var(--muted)}
@@ -177,8 +187,8 @@ section.view{display:none}section.view.on{display:block}
 .bub{background:#fff;border:1px solid var(--line);border-radius:2px 12px 12px 12px;padding:8px 12px}
 .bub .who{font-size:14px;font-weight:700;color:var(--navy);display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
 .bub .who small{color:var(--muted);font-weight:400}
-.bub .about{display:block;font-size:13px;color:#9c7c47;font-style:italic;padding:2px 0;text-align:left;text-decoration:underline;text-underline-offset:3px}
-.daysep{display:flex;align-items:center;gap:10px;margin:6px 0 2px;font-size:13px;font-weight:700;color:#9c7c47}
+.bub .about{display:block;font-size:13px;color:#7f6234;font-style:italic;padding:2px 0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.daysep{display:flex;align-items:center;gap:10px;margin:6px 0 2px;font-size:13px;font-weight:700;color:#7f6234}
 .daysep::before,.daysep::after{content:"";flex:1;height:1px;background:var(--line)}
 .bub .quote{font-size:13px;color:var(--muted);border-left:3px solid var(--gold2);padding:1px 0 1px 8px;margin:2px 0 4px}
 .at{color:var(--rose)}
@@ -209,8 +219,10 @@ section.view{display:none}section.view.on{display:block}
 .bub p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .compose{position:fixed;left:0;right:0;bottom:calc(62px + var(--safe-b));z-index:25;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:8px 0}
 .compose form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.compose select{grid-column:1/-1;min-height:38px;border-radius:4px;background:#fff;border:1px solid var(--line);padding:0 10px;font-size:16px}
-.compose input{min-height:44px;border-radius:4px;background:#fff;border:1px solid var(--line);padding:0 12px;font-size:16px}
+body.infeed footer{display:none}
+.aboutsel{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);min-width:0}.aboutsel span{flex:none}
+.compose select{width:auto;flex:0 1 auto;min-height:34px;max-width:100%;min-width:0;border-radius:99px;background:#fbf6ea;border:1px solid var(--gold);color:#8a6a35;font-weight:600;padding:0 12px;font-size:16px}
+.compose input{min-height:46px;border-radius:23px;background:#fff;border:1px solid var(--line);padding:0 12px;font-size:16px}
 .empty-st{color:var(--muted);text-align:center;padding:40px 10px;font-style:italic}
 .field{display:grid;gap:6px;margin-bottom:12px}
 .field label{font-size:14px;font-weight:700;color:var(--navy)}
@@ -227,6 +239,14 @@ section.view{display:none}section.view.on{display:block}
 .scrim.on{display:flex}
 .sheet{width:100%;max-width:580px;max-height:92dvh;overflow-y:auto;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px calc(20px + var(--safe-b));overscroll-behavior:contain}
 @media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:8px;border:1px solid var(--line)}}
+.intro{position:relative;text-align:center;padding:6px 4px 0}.intro .x{position:absolute;top:0;right:0}
+.ilogo{height:64px;margin:4px auto 6px;display:block}.ititle{font-size:30px}.ititle::before{content:none}
+.ihook{font-size:20px;font-style:italic;color:var(--navy);margin:6px 0 16px}
+.isteps{list-style:none;margin:0 0 14px;padding:0;text-align:left;display:grid;gap:10px}
+.isteps{counter-reset:st}.isteps li{display:flex;gap:12px;align-items:flex-start;padding:2px 0}
+.isteps span{font-size:22px;flex:none;width:30px;text-align:center;line-height:1.3}.isteps b{display:block;color:var(--navy);font-size:17px}.isteps small{color:var(--muted);font-size:13.5px;line-height:1.3;display:block}
+.imore{color:var(--muted);font-size:14px;margin:0 0 16px}
+.linkbtn{color:var(--muted);text-decoration:underline;font-size:14px;margin-top:10px;padding:4px 0}
 .sheet .hd{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
 .sheet .hd h2{font-size:28px;flex:1}
 .sheet .hd h2::before{content:none}
@@ -253,7 +273,7 @@ footer img{width:60px;display:block;margin:0 auto 8px}
 .wcrown{position:absolute;top:2%;left:50%;transform:translateX(-50%) rotate(-6deg);transform-origin:50% 100%;visibility:hidden}.wcrown.fit{visibility:visible}.wcrown{font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px rgba(80,55,20,.5)) drop-shadow(0 0 8px rgba(255,215,120,.9));animation:crown 2.6s ease-in-out infinite;pointer-events:none;z-index:1}
 
 @keyframes crown{0%,100%{transform:translateX(-50%) translateY(0) rotate(-6deg)}50%{transform:translateX(-50%) translateY(-3%) rotate(5deg)}}
-.wtag{position:absolute;bottom:0;left:0;right:0;padding:4px 6px;font-size:13px;font-weight:700;text-align:center;color:#fff;background:var(--goldg);text-shadow:0 1px 1px rgba(80,55,20,.4)}
+.wtag{position:absolute;bottom:0;left:0;right:0;padding:4px 6px;font-size:13px;font-weight:700;text-align:center;color:#fff;background:var(--goldb);text-shadow:0 1px 1px rgba(40,25,5,.4)}
 .card.winner{border-color:transparent;box-shadow:0 0 0 3px #e2cf9e,0 0 18px rgba(226,207,158,.9);animation:wglow 2.4s ease-in-out infinite}
 @keyframes wglow{50%{box-shadow:0 0 0 3px #c5a46c,0 0 26px rgba(255,215,120,.95)}}
 .big .ph,.pph{position:relative}
@@ -266,6 +286,7 @@ footer img{width:60px;display:block;margin:0 auto 8px}
   <div class="wrap">
     <div class="top">
       <button class="home" data-v="grid" aria-label="Retour à l'accueil"><img src="img/logo.png" alt="Miss France"><h1 class="gt">Nos pronos 2027</h1></button>
+      <button class="help" data-act="intro" aria-label="Comment ça marche ?" title="Comment ça marche ?">?</button>
       <button class="me" id="meBtn" aria-label="Mon profil"><span class="av" id="meAv">?</span><span id="meName">Qui es-tu ?</span></button>
     </div>
     <div class="stages" id="stages" role="group" aria-label="Étape du concours">
@@ -278,23 +299,24 @@ footer img{width:60px;display:block;margin:0 auto 8px}
 
 <main class="wrap">
   <section class="view on" id="v-grid">
+    <div class="topfix" id="topfix">
+    <div id="banner"></div>
     <div class="bar">
-      <div class="count" id="count"></div>
       <div class="hint" id="hint"></div>
     </div>
-    <div id="atBanner"></div>
-    <div class="who-bar" id="whoBar"></div>
-    <div id="banner"></div>
-    <div id="crownBox"></div>
     <div class="row" style="margin-bottom:8px">
-      <div class="sbox"><input class="search" id="q" type="search" placeholder="Chercher une région, un prénom…" aria-label="Rechercher"><button class="clr" data-clr="q" aria-label="Effacer la recherche" hidden>×</button></div>
+      <div class="sbox"><input class="search" id="q" type="search" placeholder="🔍 Région ou prénom…" aria-label="Rechercher"><button class="clr" data-clr="q" aria-label="Effacer la recherche" hidden>×</button></div>
     </div>
+    <div class="frow"><div class="count" id="count" aria-live="polite"></div>
     <div class="chips" id="filters" role="group" aria-label="Filtrer">
       <button class="chip" data-f="all" aria-pressed="true">Toutes</button>
       <button class="chip" data-f="mine" aria-pressed="false">Mes pronos</button>
       <button class="chip" data-f="love" aria-pressed="false">Coups de cœur</button>
-      <button class="chip" data-f="hot" aria-pressed="false">Favorites du groupe</button>
+      <button class="chip" data-f="hot" aria-pressed="false">Favorites des joueurs</button>
+    </div></div>
     </div>
+    <div id="atBanner"></div>
+    <div id="crownBox"></div>
     <div class="grid" id="grid"></div>
     <div class="status" id="status"></div>
   </section>
@@ -311,8 +333,8 @@ footer img{width:60px;display:block;margin:0 auto 8px}
       </div>
     </div>
     <div class="panel">
-      <h2>Ce que pense le groupe</h2>
-      <p class="muted" style="margin-top:0">Les candidates les plus choisies par le groupe, étape par étape.</p>
+      <h2>Les favorites des joueurs</h2>
+      <p class="muted" style="margin-top:0">Les candidates les plus choisies par l'ensemble des joueurs de la soirée, étape par étape.</p>
       <div class="row" id="hotStages" style="margin-bottom:10px"><button class="chip" data-s="s15">Top 12</button><button class="chip" data-s="s5">Top 5</button><button class="chip" data-s="sF">Couronne</button></div>
       <div class="lb" id="hotList"></div>
     </div>
@@ -327,31 +349,33 @@ footer img{width:60px;display:block;margin:0 auto 8px}
       <h2>Mon profil</h2>
       <div class="row" id="myCard" style="margin-bottom:12px"></div>
       <div class="row"><button class="btn gold" id="pEdit">Modifier mon profil</button><button class="btn ghost" id="pSwitch">Changer de profil</button></div>
+      <div id="myTeam"></div>
+      <div id="adminInfo"></div>
     </div>
     <div class="panel">
       <h2>Les équipes</h2>
       <div class="steps"><div class="step"><span class="snum">1</span><div><b>Crée une équipe</b><div class="row nowrap"><input id="newTeam" maxlength="24" placeholder="Ex. Les Reines, Team Canapé…" aria-label="Nom de la nouvelle équipe"><button class="btn gold sm" data-act="addteam">Créer</button></div></div></div>
-      <div class="step"><span class="snum">2</span><div><b>Ajoute les joueuses dedans</b><p class="muted" style="margin:2px 0 0">Dans chaque équipe ci-dessous, touche un prénom pour l'y ajouter. Touche × pour la retirer.</p></div></div></div>
+      <div class="step"><span class="snum">2</span><div><b>Ajoute les joueurs dedans</b><p class="muted" style="margin:2px 0 0">Dans chaque équipe ci-dessous, touche un prénom pour l'y ajouter. Touche × pour la retirer.</p></div></div></div>
       <div id="tlist"></div>
     </div>
     <div class="panel">
-      <h2>Les joueuses</h2>
+      <h2>Les joueurs</h2>
       <div class="lb" id="plist"></div>
       <button class="btn gold" data-act="addp" style="margin-top:12px">+ Créer un joueur</button>
-      <p class="muted">Sur un même téléphone, change de joueuse avec la barre « Je joue : » en haut de la grille.</p>
+      <p class="muted">Sur un même téléphone, change de joueur avec « Changer de profil », en haut de cette page.</p>
     </div>
   </section>
 </main>
 
 <footer><img src="img/logo.png" alt="">Jeu de pronostics entre amis, non officiel.<br>Logo et photos des candidates © Société Miss France / TF1.</footer>
 
-<div class="compose" id="compose" hidden>
+<div class="compose" id="compose" role="region" aria-label="Écrire un message" hidden>
   <div class="wrap">
     <div class="replybar" id="replyBar" hidden></div>
     <div class="atsug" id="atSug" hidden></div>
     <form id="msgForm">
-      <select id="msgCand" aria-label="À propos de"><option value="">Commentaire général</option></select>
-      <input id="msgText" maxlength="280" placeholder="Ton commentaire… (@ pour mentionner)" autocomplete="off" aria-label="Message">
+      <label class="aboutsel" for="msgCand"><span>📍 À propos de</span><select id="msgCand"><option value="">Tout le concours</option></select></label>
+      <input id="msgText" maxlength="280" placeholder="Ton message… (@ = mention)" autocomplete="off" aria-label="Message">
       <button class="btn gold" type="submit">Envoyer</button>
     </form>
   </div>
@@ -364,8 +388,8 @@ footer img{width:60px;display:block;margin:0 auto 8px}
   <button data-v="team" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Joueurs &amp; équipes</button>
 </nav>
 
-<div class="flipov" id="flipov" hidden><div class="fcard" id="fcard"><div class="ff front" id="ffront"></div><div class="ff back" id="fback"></div></div><button class="x fx" data-act="flipclose" aria-label="Fermer">×</button></div>
-<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="flipov" id="flipov" role="dialog" aria-modal="true" aria-label="Carte de la candidate" hidden><div class="fcard" id="fcard"><div class="ff front" id="ffront"></div><div class="ff back" id="fback"></div></div><button class="x fx" data-act="flipclose" aria-label="Fermer">×</button></div>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -386,7 +410,7 @@ const BASE = [
  ["tahiti","Tahiti","Leia Diard",22]
 ].map(([id,region,name,age],i)=>{const has=PHOTOS.includes(id);return {id,region,name,age:String(age),n:i+1,photo:has?"img/"+id+".jpg":"",credit:has?"© Benjamin Decoin / SIPA / TF1":""}});
 const COLORS=["#d9729a","#4f6bd8","#2e9e6b","#c9962f","#8d5cd6","#2a9db3","#e0704a","#04254c"];
-const STAGES={s15:{max:12,label:"Top 12",key:"p15",res:"r15"},s5:{max:5,label:"Top 5",key:"p5",res:"r5"},sF:{max:5,label:"Couronne",key:"rank",res:"rank"}};
+const STAGES={s15:{ic:"🚀",max:12,label:"Top 12",key:"p15",res:"r15"},s5:{ic:"⭐",max:5,label:"Top 5",key:"p5",res:"r5"},sF:{ic:"👑",max:5,label:"Couronne",key:"rank",res:"rank"}};
 const SHORTREG={"Saint-Martin et Saint-Barthélemy":"St-Martin St-Barth","Centre-Val de Loire":"Centre-Val de Loire","Nord-Pas-de-Calais":"Nord-Pas-de-Calais"};
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
 const dayLbl=ts=>{const t=Date.now();if(dayKey(ts)===dayKey(t))return "Aujourd'hui";if(dayKey(ts)===dayKey(t-864e5))return "Hier";const s=new Date(ts).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});return s[0].toUpperCase()+s.slice(1)};
@@ -475,7 +499,7 @@ function score(p){
   let c=0;(S.meta.rank||[]).forEach((id,i)=>{if(id&&(p.rank||[])[i]===id){c+=3;if(i===0)c+=5}});
   return {a,b,c,t:a+b+c};
 }
-const ADMIN="p-audrey",isAdmin=()=>me?.id===ADMIN;
+const adminId=()=>{const a=S.meta.admin;return a&&S.players[a]?a:"p-audrey"},adminName=()=>(S.players[adminId()]||{}).name||"l'admin",isAdmin=()=>!!me&&me.id===adminId();
 function locked(stage){return !!(S.meta.lock||{})[stage]}
 function pickers(id,stage){
   const k=STAGES[stage].key;
@@ -542,14 +566,13 @@ function renderHeader(){
   document.querySelectorAll("#hotStages button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.stage));
   document.querySelectorAll("#stages button").forEach(b=>{
     b.setAttribute("aria-pressed",b.dataset.s===S.stage);
-    const lk=locked(b.dataset.s);b.innerHTML=esc(STAGES[b.dataset.s].label)+(lk?' <small>fermé</small>':'');
+    const lk=locked(b.dataset.s);b.innerHTML=`<span class="sic">${STAGES[b.dataset.s].ic}</span><span class="slb">${esc(STAGES[b.dataset.s].label)}${lk?' <small>Vote fermé</small>':''}</span>`;
   });
   const n=S.msgs.length-S.seenMsgs,u=$("#unread");
   if(S.view!=="feed"&&n>0){u.hidden=false;u.textContent=n>9?"9+":n}else u.hidden=true;
 }
 function renderWhoBar(){
   const ps=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name));
-  $("#whoBar").innerHTML=ps.length>1?`<span>Je joue :</span>`+ps.map(([id,p])=>`<button data-join="${esc(id)}" aria-pressed="${id===me?.id}">${avH(p)}${esc(p.name)}</button>`).join("")+`<button data-act="addp" aria-label="Ajouter une joueuse" style="padding:3px 12px">+ Ajouter</button>`:"";
 }
 function renderGrid(){
   renderWhoBar();
@@ -560,14 +583,15 @@ function renderGrid(){
   let list=all().filter(c=>ids.has(c.id)||S.stage==="s15");
   const mine=S.stage==="sF"?(p.rank||[]).filter(Boolean):(p[st.key]||[]);
   // compteur
-  if(S.resMode){$("#count").innerHTML=`<b>${resSet.size}</b>/${st.max} résultats`;$("#hint").textContent=S.stage==="sF"?"Touche le rang officiel de chaque finaliste.":"Touche les candidates officiellement qualifiées."}
-  else{$("#count").innerHTML=`<b>${mine.length}</b>/${st.max} choisies`;
-    $("#hint").textContent=S.stage==="sF"?"Attribue un rang de 1 (Miss France) à 5 (4e dauphine) à tes finalistes.":`🚀 Fait passer ta candidate au ${st.label} !\n✍️ Touche la photo pour écrire tes commentaires`}
+  if(S.resMode){$("#count").innerHTML=`<span><b>${resSet.size}</b>/${st.max}</span><small>résultats</small>`;$("#hint").textContent=(S.stage==="sF"?"Sélectionne le rang officiel de chaque finaliste.":"Sélectionne les candidates officiellement qualifiées.")+" Les points se calculent tout seuls."}
+  else{$("#count").innerHTML=`<span><b>${mine.length}</b>/${st.max}</span><small>choisies</small>`;
+    $("#hint").textContent=locked(S.stage)?(isAdmin()?"":"🔒 Votes fermés pour cette étape, place au suspense !"):S.stage==="sF"?"👑 Attribue un rang de 1 (Miss France) à 5 (4e dauphine) à tes finalistes !":`${st.ic} Vote pour ton ${st.label} !\n✍️ Touche la photo pour écrire tes commentaires`}
   // bannière
   const lk=locked(S.stage);
-  $("#banner").innerHTML=S.resMode
-   ?`<div class="banner res"><p><b>📺 ${S.stage==="sF"?"Touche le rang annoncé à la télé pour chaque finaliste.":"Coche les candidates annoncées à la télé."}</b> Les points se calculent tout seuls.</p><button class="btn sm ghost" data-act="askreset">Tout décocher</button><button class="btn sm gold" data-act="resoff">Enregistrer les résultats</button></div>`
-   :`<div class="banner"><p>${lk?"🔒 Votes fermés, place au suspense.":"Votes ouverts : fais tes pronos avant l'annonce."}</p>${isAdmin()?`<button class="btn sm" data-act="lock">${lk?"🔓 Ouvrir les votes":"🔒 Fermer les votes"}</button>`:""}<button class="btn sm gold" data-act="reson">📺 La télé a annoncé</button></div>`;
+  $("#banner").innerHTML=!isAdmin()?"":S.resMode
+   ?`<div class="adminbar res"><span class="adm ico" title="Saisie des résultats" aria-label="Saisie des résultats">📺</span><button class="btn sm" data-act="askreset">Tout décocher</button><button class="btn sm gold" data-act="resoff">Enregistrer les résultats</button></div>`
+   :`<div class="adminbar"><span class="adm ico" title="Admin" aria-label="Admin">🛠️</span><button class="btn sm sw" role="switch" aria-checked="${!lk}" data-act="lock" title="${lk?"Toucher pour ouvrir les votes":"Toucher pour fermer les votes"}"><span class="knob" aria-hidden="true"></span>${lk?"🔒 Votes fermés":"🔓 Votes ouverts"}</button><button class="btn sm gold" data-act="reson">📺 La télé a annoncé</button></div>`;
+  $("#hint").parentElement.style.display=$("#hint").textContent?"":"none";
   // couronne
   if(S.stage==="sF"){
     const arr=S.resMode?(S.meta.rank||[]):(p.rank||[]),ORDER=[3,1,0,2,4],LBL=["♛","2","3","4","5"],SUB=["Miss France","1re dauph.","2e dauph.","3e dauph.","4e dauph."];
@@ -577,6 +601,9 @@ function renderGrid(){
   // filtres
   const q=norm(S.q.trim());
   if(q)list=list.filter(c=>norm(c.region+" "+c.name).includes(q));
+  {const nb={all:list.length,mine:list.filter(c=>mine.includes(c.id)).length,love:list.filter(c=>(p.hearts||[]).includes(c.id)).length,hot:list.filter(c=>pickers(c.id,S.stage).length>0).length};
+   const LBF={all:"✨ Toutes",mine:`${st.ic} Mes pronos`,love:"❤️ Coups de cœur",hot:"🔥 Favorites des joueurs"};
+   document.querySelectorAll("#filters .chip").forEach(b=>{b.innerHTML=`${LBF[b.dataset.f]}<span class="nb">${nb[b.dataset.f]}</span>`})}
   if(S.filter==="mine")list=list.filter(c=>mine.includes(c.id));
   if(S.filter==="love")list=list.filter(c=>(p.hearts||[]).includes(c.id));
   if(S.filter==="hot")list=list.map(c=>[c,pickers(c.id,S.stage).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
@@ -593,7 +620,7 @@ function renderGrid(){
       action=`<div class="ranks" role="group" aria-label="Rang">${[0,1,2,3,4].map(i=>`<button data-rank="${i}" data-id="${c.id}" aria-pressed="${mr[i]===c.id}" class="${!S.resMode&&S.meta.rank[i]===c.id?"real":""}" aria-label="${esc(RANKS[i])}">${i===0?"♛":i+1}</button>`).join("")}</div>`;
     } else if(S.resMode){
       action=`<button class="pick res" data-res="${c.id}" aria-pressed="${q}">${q?"✅ Qualifiée":"Marquer qualifiée"}</button>`;
-    } else action=`<button class="pick" data-pick="${c.id}" aria-pressed="${picked}" ${lk?"disabled":""}>🚀 ${esc(st.label)}</button>`;
+    } else action=`<button class="pick${!picked&&mine.length>=st.max?" maxed":""}" data-pick="${c.id}" aria-pressed="${picked}" ${lk?"disabled":""}>${st.ic} ${esc(st.label)}</button>`;
     return `<article class="card${isWinner(c.id)?" winner":""}${picked&&!S.resMode?" mine":""}${q&&S.stage!=="sF"?" q":""}${out?" out":""}">
       <button class="ph" ${S.stage==="sF"&&locked("sF")&&(S.resMode?(S.meta.rank||[]):(p.rank||[])).includes(c.id)?`data-flip="${c.id}"`:`data-open="${c.id}"`} aria-label="Voir ${esc(c.region)}">${photoHTML(c)}<span class="num">${c.n}</span>${isWinner(c.id)?"":tag}${glitter(c.id)}</button>
       <button class="heart" data-heart="${c.id}" aria-pressed="${(p.hearts||[]).includes(c.id)}" aria-label="Coup de cœur">${svgHeart}</button>
@@ -669,7 +696,7 @@ function react(id,emo){
 }
 function askDelMsg(id){
   if(!isAdmin())return;const m=S.msgs.find(x=>x.id===id);if(!m)return;
-  openSheet(`<div class="hd"><h2>Supprimer ce message ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">${esc(m.name)} : « ${esc(String(m.text).slice(0,120))} »<br>Il disparaîtra du fil pour tout le groupe.</p><div class="row"><button class="btn navy" data-delmsgok="${esc(id)}">Supprimer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"delmsg");
+  openSheet(`<div class="hd"><h2>Supprimer ce message ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">${esc(m.name)} : « ${esc(String(m.text).slice(0,120))} »<br>Il disparaîtra du fil pour tous les joueurs.</p><div class="row"><button class="btn navy" data-delmsgok="${esc(id)}">Supprimer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"delmsg");
 }
 function delMsg(id){
   if(!isAdmin())return;const m=S.msgs.find(x=>x.id===id);if(!m)return;
@@ -704,7 +731,7 @@ function insertMention(name){
 }
 function fillCandSelect(){
   const sel=$("#msgCand"),v=sel.value;
-  sel.innerHTML='<option value="">Commentaire général</option>'+all().map(c=>`<option value="${c.id}">Miss ${esc(c.region)}${c.name?" · "+esc(c.name):""}</option>`).join("");
+  sel.innerHTML='<option value="">Tout le concours</option>'+all().map(c=>`<option value="${c.id}">Miss ${esc(c.region)}${c.name?" · "+esc(c.name):""}</option>`).join("");
   sel.value=v;
 }
 async function sendMsg(text,candId){
@@ -723,22 +750,24 @@ async function sendMsg(text,candId){
 /* ---------- Équipe ---------- */
 function renderTeam(){
   const mp=myP();
-  $("#myCard").innerHTML=me?`${avH(mp||me)}<div><b style="font-size:18px">${esc(me.name)}</b><div class="muted">${mp&&okPh(mp.photo)?"Photo de profil ajoutée":"Pas encore de photo"}</div></div>`:'<span class="muted">Aucun profil choisi.</span>';
+  $("#myTeam").innerHTML=!mp?"":`<div class="myteam"><b>Mon équipe</b>${teams().length?`<div class="row" role="group" aria-label="Mon équipe">${["",...teams()].map(t=>`<button class="chip" data-myteam="${esc(t)}" aria-pressed="${t===teamOf(mp)}">${t?esc(t):"Sans équipe"}</button>`).join("")}</div>`:'<p class="muted" style="margin:2px 0 0">Pas encore d\'équipe : crée-en une dans « Les équipes » ci-dessous.</p>'}</div>`;
+  $("#adminInfo").innerHTML=isAdmin()?`<div class="admbox"><p><b>🛠️ Tu es l'admin de la soirée.</b> Tu ouvres et fermes les votes, tu saisis les résultats annoncés à la télé et tu peux supprimer des messages.</p><button class="btn sm" data-act="admxfer">Transférer l'admin à un autre joueur</button></div>`:`<p class="muted" style="margin:10px 0 0">🛠️ L'admin de la soirée est <b>${esc(adminName())}</b> : ouverture et fermeture des votes, saisie des résultats télé.</p>`;
+  $("#myCard").innerHTML=me?`${avH(mp||me)}<div><b style="font-size:18px">${esc(me.name)}</b><div class="muted">${isAdmin()?'<span class="adm">🛠️ Admin</span> ':""}${mp&&okPh(mp.photo)?"Photo de profil ajoutée":"Pas encore de photo"}</div></div>`:'<span class="muted">Aucun profil choisi.</span>';
   $("#myCard").querySelector(".av")&&($("#myCard").querySelector(".av").style.cssText+=";width:56px;height:56px;font-size:20px");
-  const row=([id,p])=>`<div class="lbr" style="grid-template-columns:34px minmax(0,1fr) auto auto">${avH(p)}<div><b>${esc(p.name)}${id===me?.id?' <span class="muted">(moi)</span>':""}</b><div class="muted">${teamOf(p)?"Équipe "+esc(teamOf(p)):"Sans équipe"}</div></div><button class="btn sm" data-editp="${esc(id)}">Modifier</button><button class="btn sm ghost" data-delp="${esc(id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button></div>`;
+  const row=([id,p])=>`<div class="lbr" style="grid-template-columns:34px minmax(0,1fr) auto auto">${avH(p)}<div><b>${esc(p.name)}${id===me?.id?' <span class="muted">(moi)</span>':""}${id===adminId()?' <span class="adm">🛠️ Admin</span>':""}</b><div class="muted">${teamOf(p)?"Équipe "+esc(teamOf(p)):"Sans équipe"}</div></div>${isAdmin()&&id!==adminId()?`<button class="btn sm ghost" data-delp="${esc(id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button>`:"<span></span>"}<button class="btn sm" data-editp="${esc(id)}">Modifier</button></div>`;
   const ps=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name)),ts=teams();
-  $("#plist").innerHTML=!ps.length?'<span class="muted">Aucune joueuse pour l\'instant.</span>':ps.map(row).join("");
+  $("#plist").innerHTML=!ps.length?'<span class="muted">Aucun joueur pour l\'instant.</span>':ps.map(row).join("");
   const chip=([id,p],t)=>`<span class="mchip">${avH(p)}${esc(p.name)}<button class="rm" data-tout="${esc(id)}" aria-label="Retirer ${esc(p.name)} de ${esc(t)}">×</button></span>`;
   const addc=([id,p])=>`<button class="mchip add" data-tin="${esc(id)}">${avH(p)}+ ${esc(p.name)}${teamOf(p)?` <small>(${esc(teamOf(p))})</small>`:""}</button>`;
   $("#tlist").innerHTML=!ts.length?'<p class="muted" style="margin:0">Aucune équipe pour l\'instant.</p>':ts.map(t=>{const m=ps.filter(([,p])=>teamOf(p)===t),o=ps.filter(([,p])=>teamOf(p)!==t);
-    return `<div class="tcard" data-team="${esc(t)}"><div class="th"><h3>${esc(t)}</h3><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" data-edtm="${esc(t)}">Modifier</button><button class="btn sm ghost" data-deltm="${esc(t)}">Supprimer</button></div></div>
+    return `<div class="tcard" data-team="${esc(t)}"><div class="th"><h3>${esc(t)}</h3><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm ghost" data-deltm="${esc(t)}">Supprimer</button><button class="btn sm" data-edtm="${esc(t)}">Modifier</button></div></div>
      <div class="mem">${m.length?m.map(x=>chip(x,t)).join(""):'<span class="muted">Personne pour l\'instant.</span>'}</div>
      ${o.length?`<div class="lbl">Ajouter à ${esc(t)} :</div><div class="mem">${o.map(addc).join("")}</div>`:""}</div>`}).join("");
 }
 function savePl(id){if(!S.players[id])return;if(db)queueWrite("players/"+id,()=>({...S.players[id]}),150);else saveLocal()}
 function addTeam(){const i=$("#newTeam"),n=i.value.trim();if(!n){toast("Donne un nom à l'équipe.");i.focus();return}
   if(teams().some(t=>t.toLowerCase()===n.toLowerCase())){toast("Cette équipe existe déjà.");return}
-  S.meta.teams=[...(S.meta.teams||[]),n];saveMeta();i.value="";render();toast("Équipe "+n+" créée : ajoute les joueuses dedans")}
+  S.meta.teams=[...(S.meta.teams||[]),n];saveMeta();i.value="";render();toast("Équipe "+n+" créée : ajoute les joueurs dedans")}
 function setTeam(id,t){const p=S.players[id];if(!p)return;p.team=t;savePl(id);render();toast(t?p.name+" rejoint "+t:p.name+" n'a plus d'équipe")}
 function recapHTML(id){
   const c=cand(id),ps=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -750,7 +779,7 @@ function recapHTML(id){
   const off=(S.meta.rank||[]).indexOf(id),q12=(S.meta.r15||[]).includes(id),q5=(S.meta.r5||[]).includes(id);
   return `<div class="rc-hd"><div class="reg">Miss ${esc(c.region)}</div><div class="nm">${esc(c.name)}</div>${off>=0?`<div class="rc-off">👑 ${esc(RANKS[off])}</div>`:q5?'<div class="rc-off">Top 5</div>':q12?'<div class="rc-off">Top 12</div>':""}</div>
    <h4>🚀 Dans le Top 12 de</h4><div class="rws">${who(in12)}</div>
-   <h4>🚀 Dans le Top 5 de</h4><div class="rws">${who(in5)}</div>
+   <h4>⭐ Dans le Top 5 de</h4><div class="rws">${who(in5)}</div>
    <h4>♛ Couronne</h4><div class="rws">${ranks.length?ranks.map(([p,i])=>`<span class="rw">${avH(p)}${esc(p.name)} <small>${esc(RANKS[i])}</small></span>`).join(""):'<span class="muted">Personne</span>'}</div>
    <h4>♥ Coup de cœur de</h4><div class="rws">${who(hearts)}</div>
    <h4>✍️ Commentaires</h4>${notes.length||msgs.length?[...notes.map(([,p])=>({name:p.name,text:p.notes[id],ts:(p.noteTs||{})[id]||0,src:""})),...msgs.map(m=>({name:m.name,text:m.text,ts:m.ts,src:"dans le fil"}))].sort((a,b)=>(a.ts||0)-(b.ts||0)).map(n=>`<div class="note"><b>${esc(n.name)}</b>${n.ts?` <small class="muted">${dhm(n.ts)}</small>`:""}${n.src?` <span class="muted">· ${n.src}</span>`:""}<div>${esc(n.text)}</div></div>`).join(""):'<p class="muted">Aucun commentaire.</p>'}`;
@@ -791,12 +820,13 @@ function openEditP(id){
   const isNew=!id,used=Object.values(S.players).map(x=>x.color);
   const p=isNew?{name:"",color:COLORS.find(c=>!used.includes(c))||COLORS[0],photo:""}:S.players[id];if(!p)return;
   edit={id,name:p.name,color:p.color,photo:okPh(p.photo)?p.photo:""};
-  openSheet(`<div class="hd"><h2>${isNew?"Nouvelle joueuse":id===me?.id?"Mon profil":"Profil de "+esc(p.name)}</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
+  openSheet(`<div class="hd"><h2>${isNew?"Nouveau joueur":id===me?.id?"Mon profil":"Profil de "+esc(p.name)}</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
    <div class="row" style="margin-bottom:14px"><span id="edAv"></span><label class="btn sm" for="edPhoto" style="display:inline-flex;align-items:center">Choisir une photo</label><button class="btn sm ghost" data-act="ed-nophoto">Retirer la photo</button><input id="edPhoto" type="file" accept="image/*" hidden></div>
    <div class="field"><label for="edPName">Prénom ou pseudo</label><input id="edPName" maxlength="24" value="${esc(p.name)}" ${isNew?"autofocus":""}></div>
    <div class="field" id="edColF"><label>Couleur (si pas de photo)</label><div class="colors">${COLORS.map(c=>`<button style="background:${c}" data-ecol="${c}" aria-pressed="${c===p.color}" aria-label="Couleur"></button>`).join("")}</div></div>
    <div class="field"><label>Équipe</label><input id="edTeam" type="hidden" value="${esc(teamOf(p))}">
     ${teams().length?`<div class="row" style="margin-top:4px">${["",...teams()].map(t=>`<button class="chip" data-tm="${esc(t)}" aria-pressed="${t===teamOf(p)}">${t?esc(t):"Sans équipe"}</button>`).join("")}</div>`:'<p class="muted" style="margin:0">Pas encore d\'équipe : crée-les dans l\'onglet Joueurs & équipes, section « Les équipes ».</p>'}</div>
+   ${!isNew&&id===adminId()?`<div class="admline"><span class="adm">🛠️ Admin</span> ${id===me?.id?`Tu es l'admin de la soirée. <button class="btn ghost sm" data-act="goadmin">Voir les droits et transférer</button>`:`${esc(p.name)} est l'admin de la soirée.`}</div>`:""}
    <button class="btn gold" data-act="ed-save" style="width:100%">${isNew?"Ajouter":"Enregistrer"}</button>
    ${!isNew&&id===me?.id?`<button class="btn ghost" data-act="who" style="width:100%;margin-top:8px">Ce n'est pas toi ? Changer de profil</button>`:""}`,"editp");
   drawEdAv();
@@ -824,10 +854,13 @@ async function saveEditP(){
   closeSheet();render();toast("Profil enregistré");
 }
 function askDelP(id){
+  if(!isAdmin()){toast(`Seul l'admin (${adminName()}) peut supprimer un profil.`);return}
+  if(id===adminId()){toast("Transfère d'abord l'admin à un autre joueur.");return}
   const p=S.players[id];if(!p)return;
-  openSheet(`<div class="hd"><h2>Supprimer ${esc(p.name)} ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">Ses pronos, coups de cœur et notes seront effacés pour tout le groupe. Ses messages restent dans le fil.</p><div class="row"><button class="btn navy" data-delok="${esc(id)}">Supprimer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"delp");
+  openSheet(`<div class="hd"><h2>Supprimer ${esc(p.name)} ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">Ses pronos, coups de cœur et notes seront effacés pour tous les joueurs. Ses messages restent dans le fil.</p><div class="row"><button class="btn navy" data-delok="${esc(id)}">Supprimer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"delp");
 }
 async function delP(id){
+  if(!isAdmin()||id===adminId())return;
   const q=queues["players/"+id];if(q){clearTimeout(q.t);q.pending=false}
   try{if(db)await db.doc("players/"+id).delete()}catch(e){handleErr(e);return}
   delete S.players[id];saveLocal();
@@ -836,8 +869,34 @@ async function delP(id){
 }
 
 /* ---------- Feuilles (dialogues) ---------- */
-function openSheet(html,kind){$("#sheet").innerHTML=html;$("#scrim").classList.add("on");S.open=kind;document.body.style.overflow="hidden";const f=$("#sheet").querySelector("[autofocus]");if(f)f.focus()}
-function closeSheet(){$("#scrim").classList.remove("on");S.open=null;document.body.style.overflow=""}
+function openSheet(html,kind){$("#sheet").innerHTML=html;{const h=$("#sheet").querySelector("h2,h3");$("#sheet").setAttribute("aria-label",h?h.textContent.trim():"Fenêtre")}$("#scrim").classList.add("on");S.open=kind;document.body.style.overflow="hidden";if(!S._ret)S._ret=document.activeElement;const f=$("#sheet").querySelector("[autofocus]");(f||$("#sheet")).focus({preventScroll:true})}
+function closeSheet(){$("#scrim").classList.remove("on");S.open=null;document.body.style.overflow="";const r=S._ret;S._ret=null;if(r&&r.isConnected&&r.focus)r.focus({preventScroll:true})}
+function openAdmXfer(){
+  if(!isAdmin())return;
+  const ps=Object.entries(S.players).filter(([id])=>id!==me.id).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+  openSheet(`<div class="hd"><h2>Transférer l'admin</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
+   <p class="muted">Choisis le joueur qui deviendra admin. Tu perdras les droits d'admin (ouvrir/fermer les votes, saisir les résultats, supprimer des messages).</p>
+   <div class="plist">${ps.map(([id,p])=>`<button data-admto="${esc(id)}">${avH(p)}${esc(p.name)}</button>`).join("")||'<span class="muted">Aucun autre joueur.</span>'}</div>`,"admxfer");
+}
+function setAdmin(id){
+  if(!isAdmin()||!S.players[id])return;
+  S.meta.admin=id;saveMeta();closeSheet();render();toast(`${S.players[id].name} est maintenant admin.`);
+}
+function openIntro(){
+  store("intro",1);
+  openSheet(`<div class="intro"><button class="x" data-act="close" aria-label="Fermer">×</button>
+   <img src="img/logo.png" alt="Miss France" class="ilogo">
+   <h2 class="ititle">Nos pronos Miss France 2027</h2>
+   <p class="ihook">Ce soir, c'est toi le jury !</p>
+   <ol class="isteps">
+    <li><span>🚀</span><div><b>Vote pour ton Top 12</b><small>Choisis les 12 candidates qui passeront le premier tour.</small></div></li>
+    <li><span>⭐</span><div><b>Puis ton Top 5</b><small>Parmi les 12 qualifiées annoncées à la télé.</small></div></li>
+    <li><span>👑</span><div><b>Et couronne ta Miss France</b><small>Classe tes 5 finalistes, de Miss France à 4e dauphine.</small></div></li>
+   </ol>
+   <p class="imore">💬 Commente, mets tes coups de cœur et suis le classement en direct !</p>
+   <button class="btn gold" data-act="introgo" style="width:100%">C'est parti !</button></div>`,"intro");
+}
+const firstStep=()=>{if(!load("intro"))openIntro();else if(!me)openWho()};
 function openWho(){
   const ps=Object.entries(S.players);
   openSheet(`<div class="hd"><h2>Qui regarde ce soir ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
@@ -866,7 +925,7 @@ function candSheet(id){
    <div class="row" style="margin-bottom:6px"><button class="btn gold" data-act="save-note" id="saveNote">Enregistrer</button><button class="btn sm" data-act="share-note">Publier aussi dans le fil</button></div>
    <p class="notest" id="noteSt">${(p.notes||{})[id]?"✓ Enregistré":""}</p>`
    :`<div class="banner" style="margin-bottom:14px"><p>Pour commenter, dis-nous d'abord qui tu es.</p><button class="btn sm gold" data-act="who">Choisir mon profil</button></div>`}
-   <h3 style="font-size:17px">Les notes du groupe</h3><div class="notes" id="shNotes"></div>
+   <h3 style="font-size:17px">Les notes des joueurs</h3><div class="notes" id="shNotes"></div>
 `,"cand:"+id);
   refreshSheet();
 }
@@ -911,8 +970,10 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button,[data-open]");if(!t)return;
   const d=t.dataset;
   if(d.s){S.stage=d.s;S.filter="all";document.querySelectorAll("#filters .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f==="all"));render();return}
-  if(d.v){if(t.classList.contains("home")){S.resMode=false;S.q="";const q=$("#q");if(q)q.value="";syncClr()}S.view=d.v;document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v));document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+d.v));$("#compose").hidden=d.v!=="feed";if(d.v==="feed")fillCandSelect();window.scrollTo(0,0);render();return}
+  if(d.v){if(t.classList.contains("home")){S.resMode=false;S.q="";const q=$("#q");if(q)q.value="";syncClr()}S.view=d.v;document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v));document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+d.v));$("#compose").hidden=d.v!=="feed";document.body.classList.toggle("infeed",d.v==="feed");if(d.v==="feed")fillCandSelect();window.scrollTo(0,0);render();return}
   if(d.f){S.filter=d.f;document.querySelectorAll("#filters .chip").forEach(b=>b.setAttribute("aria-pressed",b===t));render();return}
+  if(d.myteam!==undefined&&t.closest("#myTeam")){const mp=myP();if(mp){mp.team=d.myteam;savePlayer();render();toast(d.myteam?`Tu rejoins ${d.myteam}`:"Tu n'es plus dans une équipe")}return}
+  if(d.admto){setAdmin(d.admto);return}
   if(d.pick){togglePick(d.pick);return}
   if(d.res){toggleResult(d.res);return}
   if(d.rank){setRank(d.id,+d.rank);return}
@@ -947,14 +1008,18 @@ document.addEventListener("click",e=>{
     case "addteam":addTeam();break;
     case "tm-save":saveTeam();break;
     case "who":openWho();break;
+    case "intro":openIntro();break;
+    case "introgo":if(!me||!myP())openWho();else closeSheet();break;
     case "flipclose":closeFlip();break;
     case "noreply":S.replyTo=null;renderReplyBar();break;
     case "gofeed":document.querySelector('#tabs [data-v=feed]').click();break;
     case "askreset":askReset();break;
     case "ed-nophoto":edit.photo="";drawEdAv();break;
     case "create":createPlayer();break;
-    case "lock":if(!isAdmin()){toast("Seule Audrey peut ouvrir ou fermer les votes.");break}S.meta.lock={...(S.meta.lock||{}),[S.stage]:!locked(S.stage)};saveMeta();render();toast(locked(S.stage)?"Votes fermés":"Votes ouverts");break;
-    case "reson":S.resMode=true;render();break;
+    case "lock":if(!isAdmin()){toast(`Seul l'admin (${adminName()}) peut ouvrir ou fermer les votes.`);break}S.meta.lock={...(S.meta.lock||{}),[S.stage]:!locked(S.stage)};saveMeta();render();toast(locked(S.stage)?"Votes fermés":"Votes ouverts");break;
+    case "admxfer":openAdmXfer();break;
+    case "goadmin":closeSheet();document.querySelector('#tabs [data-v="team"]').click();setTimeout(()=>{const a=$("#adminInfo");if(a)a.scrollIntoView({block:"center",behavior:"smooth"})},80);break;
+    case "reson":if(!isAdmin()){toast(`Seul l'admin (${adminName()}) peut saisir les résultats.`);break}S.resMode=true;render();break;
     case "resoff":S.resMode=false;render();break;
     case "save-note":saveNote();break;
     case "share-note":{const v=$("#myNote").value.trim();if(!v){toast("Écris d'abord un commentaire.");break}const b=t;b.disabled=true;sendMsg(v,S.open.slice(5)).then(ok=>{b.disabled=false;if(ok){toast("Publié dans le fil ✓");b.textContent="✓ Publié dans le fil"}});break}
@@ -964,7 +1029,7 @@ document.addEventListener("click",e=>{
 $("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")closeSheet()});
 $("#fcard").addEventListener("click",e=>{if(e.target.closest("button"))return;$("#fcard").classList.toggle("on")});
 $("#flipov").addEventListener("click",e=>{if(e.target.id==="flipov")closeFlip()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.flip){closeFlip();return}if(e.key==="Escape"&&S.open)closeSheet();if(e.key==="Enter"&&e.target.id==="newTeam")addTeam()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.flip){closeFlip();return}if(S.flip&&(e.key==="Enter"||e.key===" ")&&!e.target.closest("button,input,textarea")){e.preventDefault();$("#fcard").classList.toggle("on");return}if(e.key==="Escape"&&S.open)closeSheet();if(e.key==="Enter"&&e.target.id==="newTeam")addTeam()});
 $("#meBtn").addEventListener("click",()=>me&&S.players[me.id]?openEditP(me.id):openWho());
 $("#pSwitch").addEventListener("click",openWho);
 $("#pEdit").addEventListener("click",()=>{if(!me||!myP()){openWho();return}openEditP(me.id)});
@@ -972,7 +1037,7 @@ document.addEventListener("change",async e=>{
   if(e.target.id!=="edPhoto"||!edit)return;const f=e.target.files[0];e.target.value="";if(!f)return;
   try{edit.photo=await compressAvatar(f);drawEdAv()}catch(err){toast("Image illisible.")}
 });
-const askReset=()=>openSheet(`<div class="hd"><h2>Tout décocher ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">Les résultats télé cochés seront effacés pour tout le groupe. Les pronos de chacun ne bougent pas.</p><div class="row"><button class="btn gold" data-act="confirm-reset">Effacer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"confirm");
+const askReset=()=>openSheet(`<div class="hd"><h2>Tout décocher ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">Les résultats télé cochés seront effacés pour tous les joueurs. Les pronos de chacun ne bougent pas.</p><div class="row"><button class="btn gold" data-act="confirm-reset">Effacer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"confirm");
 $("#q").addEventListener("input",e=>{S.q=e.target.value;syncClr();renderGrid()});
 function syncClr(){document.querySelectorAll(".clr").forEach(b=>{const i=document.getElementById(b.dataset.clr);b.hidden=!(i&&i.value)})}
 let noteT;
@@ -1007,7 +1072,7 @@ function startLocal(){
   if(L){Object.assign(S,{players:L.players||{},meta:{...S.meta,...(L.meta||{})},msgs:(L.msgs||[]).map((m,i)=>m.id?m:{...m,id:"l"+i+"_"+m.ts}),photos:L.photos||{},cands:L.cands||{}})}
   if(me&&!S.players[me.id]){S.players[me.id]={...blankP(),name:me.name,color:me.color}}
   $("#status").textContent="Mode hors ligne : tes pronos restent sur ce téléphone.";$("#status").className="status warn";
-  render();if(!me)openWho();
+  render();firstStep();
 }
 /* Firebase : utilisé quand la page est hébergée hors de Claude (GitHub Pages, Netlify…) */
 const FB_CONFIG={apiKey:"AIzaSyCibiqDcSEarP88Gc-6T9NQJzZjnbhEHHQ",authDomain:"miss-france-2027-soiree.firebaseapp.com",projectId:"miss-france-2027-soiree",storageBucket:"miss-france-2027-soiree.firebasestorage.app",messagingSenderId:"694364677302",appId:"1:694364677302:web:fccd246b9745f4afb5f217"};
@@ -1035,15 +1100,15 @@ async function connect(){
     S.players=next;
     if(!snap.metadata.fromCache){
       if(isFB&&!seeded&&!snap.docs.length){seeded=true;Object.entries(SEED).forEach(([id,v])=>{S.players[id]={...blankP(),...v};db.doc("players/"+id).set({...S.players[id]}).catch(handleErr)});db.doc("meta/state").set({...S.meta,teams:["🛋️ Team Canapé"]},{merge:true}).catch(handleErr)}
-      if(!S.ready){S.ready=true;clearTimeout(warn);$("#status").textContent="Synchronisé avec le groupe";$("#status").className="status";
+      if(!S.ready){S.ready=true;clearTimeout(warn);$("#status").textContent="Synchronisé en direct avec tous les joueurs";$("#status").className="status";
         if(me&&!S.players[me.id]){S.players[me.id]={...blankP(),name:me.name,color:me.color};db.doc("players/"+me.id).set({...S.players[me.id]}).catch(handleErr)}
-        if(!me)openWho();}
+        firstStep();}
     }
     if(S.open==="who"&&!($("#newName")&&$("#newName").value))openWho();
     render();
   },onErr);
   db.doc("meta/state").onSnapshot(snap=>{
-    if(snap.exists&&!(queues["meta/state"]&&queues["meta/state"].pending)){const v=snap.data();S.meta={r15:[...(v.r15||[])],r5:[...(v.r5||[])],rank:[...(v.rank||["","","","",""])],lock:{...(v.lock||{})},teams:[...(v.teams||[])]}}
+    if(snap.exists&&!(queues["meta/state"]&&queues["meta/state"].pending)){const v=snap.data();S.meta={r15:[...(v.r15||[])],r5:[...(v.r5||[])],rank:[...(v.rank||["","","","",""])],lock:{...(v.lock||{})},teams:[...(v.teams||[])],admin:v.admin||""}}
     render();
   },onErr);
   db.collection("msgs").orderBy("ts","desc").limit(200).onSnapshot(snap=>{
@@ -1060,6 +1125,7 @@ function readNav(){
   const v=VIEWS.includes(raw[0])?raw[0]:"grid",st=STAGES[raw[1]]?raw[1]:"s15",c=raw.slice(2).join("-");
   return {v,st,c:BASE.some(b=>b.id===c)?c:""};
 }
+{const hd=document.querySelector("header"),setH=()=>document.documentElement.style.setProperty("--hh",hd.offsetHeight+"px");setH();new ResizeObserver(setH).observe(hd)}
 const NAV0=readNav();
 if(NAV0.st!=="s15")S.stage=NAV0.st;
 if(NAV0.v!=="grid")document.querySelector(`#tabs [data-v="${NAV0.v}"]`).click();
