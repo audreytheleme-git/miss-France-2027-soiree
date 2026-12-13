@@ -594,7 +594,7 @@ function renderGrid(){
   // bannière
   const lk=locked(S.stage);
   $("#banner").innerHTML=!isAdmin()?"":S.resMode
-   ?`<div class="adminbar res"><span class="adm ico" title="Saisie des résultats" aria-label="Saisie des résultats">📺</span><button class="btn sm" data-act="askreset">Tout décocher</button><button class="btn sm gold" data-act="resoff">Enregistrer les résultats</button></div>`
+   ?`<div class="adminbar res"><span class="adm ico" title="Saisie des résultats" aria-label="Saisie des résultats">📺</span>${(()=>{const any=resSet.size>0;return `<button class="btn sm" data-act="askreset"${any?"":" disabled"}>Tout décocher</button>${any?'<button class="btn sm gold" data-act="resoff">Enregistrer les résultats</button>':'<button class="btn sm" data-act="resoff">← Retour à mes pronos</button>'}`})()}</div>`
    :`<div class="adminbar"><span class="adm ico" title="Admin" aria-label="Admin">🛠️</span><button class="btn sm sw" role="switch" aria-checked="${!lk}" data-act="lock" title="${lk?"Toucher pour ouvrir les votes":"Toucher pour fermer les votes"}"><span class="knob" aria-hidden="true"></span>${lk?"🔒 Votes fermés":"🔓 Votes ouverts"}</button><button class="btn sm gold" data-act="reson">📺 Annoncé à la TV</button></div>`;
   $("#hint").parentElement.style.display=$("#hint").textContent?"":"none";
   // couronne
@@ -1045,7 +1045,7 @@ document.addEventListener("click",e=>{
     case "resoff":S.resMode=false;render();break;
     case "save-note":saveNote();break;
     case "share-note":{const v=$("#myNote").value.trim();if(!v){toast("Écris d'abord un commentaire.");break}const b=t;b.disabled=true;sendMsg(v,S.open.slice(5)).then(ok=>{b.disabled=false;if(ok){toast("Publié dans le fil ✓");b.textContent="✓ Publié dans le fil"}});break}
-    case "confirm-reset":S.meta={...S.meta,r15:[],r5:[],rank:["","","","",""]};saveMeta();closeSheet();render();toast("Résultats effacés");break;
+    case "confirm-reset":{const k=STAGES[S.stage].res;S.meta={...S.meta,[k]:k==="rank"?["","","","",""]:[]};saveMeta();closeSheet();render();toast("Résultats "+STAGES[S.stage].label+" effacés");break}
   }
 });
 $("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")closeSheet()});
@@ -1059,7 +1059,7 @@ document.addEventListener("change",async e=>{
   if(e.target.id!=="edPhoto"||!edit)return;const f=e.target.files[0];e.target.value="";if(!f)return;
   try{edit.photo=await compressAvatar(f);drawEdAv()}catch(err){toast("Image illisible.")}
 });
-const askReset=()=>openSheet(`<div class="hd"><h2>Tout décocher ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">Les résultats télé cochés seront effacés pour tous les joueurs. Les pronos de chacun ne bougent pas.</p><div class="row"><button class="btn danger" data-act="confirm-reset">Effacer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"confirm");
+const askReset=()=>openSheet(`<div class="hd"><h2>Tout décocher ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">Les résultats télé cochés pour l'étape ${STAGES[S.stage].ic} ${STAGES[S.stage].label} seront effacés pour tous les joueurs. Les pronos de chacun ne bougent pas.</p><div class="row"><button class="btn danger" data-act="confirm-reset">Effacer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"confirm");
 $("#q").addEventListener("input",e=>{S.q=e.target.value;syncClr();renderGrid()});
 function syncClr(){document.querySelectorAll(".clr").forEach(b=>{const i=document.getElementById(b.dataset.clr);b.hidden=!(i&&i.value)})}
 let noteT;
