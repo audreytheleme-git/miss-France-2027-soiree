@@ -82,6 +82,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .btn.ghost{background:none;border-color:transparent;padding-left:4px;padding-right:4px;color:#7f6234;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .btn[disabled]{opacity:.45;cursor:default}
+.tby{font-size:13px;margin-top:2px}
+.newrow{display:flex;align-items:flex-end;gap:12px}.newrow .field{flex:1;min-width:0}.newrow #newAv{margin-bottom:12px;line-height:0}
 .banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;margin-bottom:14px;font-size:15px;background:#fff;border:1px solid var(--line)}
 .banner.res{background:#eef8f2;border-color:#9fd4b8}
 .banner p{margin:0;flex:1 1 220px}
@@ -362,12 +364,14 @@ footer img{width:60px;display:block;margin:0 auto 8px}
       <button class="btn gold" data-act="addp" style="margin:4px 0 14px">+ Créer un joueur</button>
       <div class="lb" id="plist"></div>
       <p class="muted">Sur un même téléphone, change de joueur avec « Changer de profil », en haut de cette page.</p>
+      <p class="muted">✏️ Un joueur peut être modifié par lui-même, par la personne qui l'a créé et par l'admin.</p>
     </div>
     <div class="panel">
       <h2>Les équipes</h2>
       <div class="steps"><div class="step"><span class="snum">1</span><div><b>Crée une équipe</b><div class="row nowrap"><input id="newTeam" maxlength="24" placeholder="Ex. Les Reines, Team Canapé…" aria-label="Nom de la nouvelle équipe"><button class="btn gold sm" data-act="addteam">Créer</button></div></div></div>
       <div class="step"><span class="snum">2</span><div><b>Ajoute les joueurs dedans</b><p class="muted" style="margin:2px 0 0">Dans chaque équipe ci-dessous, touche un prénom pour l'y ajouter. Touche × pour le retirer.</p></div></div></div>
       <div id="tlist"></div>
+      <p class="muted" style="margin-bottom:0">✏️ Une équipe peut être modifiée par la personne qui l'a créée et par l'admin. Chacun peut aussi changer sa propre équipe depuis « Mon profil ».</p>
     </div>
   </section>
 </main>
@@ -759,20 +763,25 @@ function renderTeam(){
   $("#adminInfo").innerHTML=isAdmin()?`<div class="admbox"><p><b>🛠️ Tu es l'admin de la soirée.</b> Tu ouvres et fermes les votes, tu saisis les résultats annoncés à la télé et tu peux supprimer des messages.</p><button class="btn sm" data-act="admxfer">Transférer l'admin à un autre joueur</button></div>`:`<p class="muted" style="margin:10px 0 0">🛠️ L'admin de la soirée est <b>${esc(adminName())}</b> : ouverture et fermeture des votes, saisie des résultats télé.</p>`;
   $("#myCard").innerHTML=me?`${avH(mp||me)}<div><b style="font-size:18px">${esc(me.name)}</b>${isAdmin()?'<div style="margin-top:4px"><span class="adm">🛠️ Admin</span></div>':""}</div>`:'<span class="muted">Aucun profil choisi.</span>';
   $("#myCard").querySelector(".av")&&($("#myCard").querySelector(".av").style.cssText+=";width:56px;height:56px;font-size:20px");
-  const row=([id,p])=>`<div class="lbr" style="grid-template-columns:34px minmax(0,1fr) auto auto">${avH(p)}<div><b>${esc(p.name)}${id===me?.id?' <span class="muted">(moi)</span>':""}${id===adminId()?' <span class="adm">🛠️ Admin</span>':""}</b><div class="muted">${teamOf(p)?"Équipe "+esc(teamOf(p)):"Sans équipe"}</div></div>${isAdmin()&&id!==adminId()?`<button class="btn sm ghost" data-delp="${esc(id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button>`:"<span></span>"}<button class="btn sm" data-editp="${esc(id)}">Modifier</button></div>`;
+  const row=([id,p])=>`<div class="lbr" style="grid-template-columns:34px minmax(0,1fr) auto auto">${avH(p)}<div><b>${esc(p.name)}${id===me?.id?' <span class="muted">(moi)</span>':""}${id===adminId()?' <span class="adm">🛠️ Admin</span>':""}</b><div class="muted">${teamOf(p)?"Équipe "+esc(teamOf(p)):"Sans équipe"}</div>${p.by&&p.by!==id&&pName(p.by)?`<div class="muted tby">créé par ${esc(pName(p.by))}</div>`:""}</div>${isAdmin()&&id!==adminId()?`<button class="btn sm ghost" data-delp="${esc(id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button>`:"<span></span>"}${canEditP(id)?`<button class="btn sm" data-editp="${esc(id)}">Modifier</button>`:"<span></span>"}</div>`;
   const ps=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name)),ts=teams();
   $("#plist").innerHTML=!ps.length?'<span class="muted">Aucun joueur pour l\'instant.</span>':ps.map(row).join("");
-  const chip=([id,p],t)=>`<span class="mchip">${avH(p)}${esc(p.name)}<button class="rm" data-tout="${esc(id)}" aria-label="Retirer ${esc(p.name)} de ${esc(t)}">×</button></span>`;
+  const chip=([id,p],t)=>`<span class="mchip">${avH(p)}${esc(p.name)}${canEditT(t)?`<button class="rm" data-tout="${esc(id)}" aria-label="Retirer ${esc(p.name)} de ${esc(t)}">×</button>`:""}</span>`;
   const addc=([id,p])=>`<button class="mchip add" data-tin="${esc(id)}">${avH(p)}+ ${esc(p.name)}${teamOf(p)?` <small>(${esc(teamOf(p))})</small>`:""}</button>`;
   $("#tlist").innerHTML=!ts.length?'<p class="muted" style="margin:0">Aucune équipe pour l\'instant.</p>':ts.map(t=>{const m=ps.filter(([,p])=>teamOf(p)===t),o=ps.filter(([,p])=>teamOf(p)!==t);
-    return `<div class="tcard" data-team="${esc(t)}"><div class="th"><h3>${esc(t)}</h3><div class="row" style="gap:4px;flex-wrap:nowrap">${isAdmin()?`<button class="btn sm ghost" data-deltm="${esc(t)}">Supprimer</button>`:""}<button class="btn sm" data-edtm="${esc(t)}">Modifier</button></div></div>
+    return `<div class="tcard" data-team="${esc(t)}"><div class="th"><div><h3>${esc(t)}</h3>${pName(teamBy(t))?`<div class="muted tby">créée par ${esc(pName(teamBy(t)))}</div>`:""}</div><div class="row" style="gap:4px;flex-wrap:nowrap">${isAdmin()?`<button class="btn sm ghost" data-deltm="${esc(t)}">Supprimer</button>`:""}${canEditT(t)?`<button class="btn sm" data-edtm="${esc(t)}">Modifier</button>`:""}</div></div>
      <div class="mem">${m.length?m.map(x=>chip(x,t)).join(""):'<span class="muted">Personne pour l\'instant.</span>'}</div>
-     ${o.length?`<div class="lbl">Ajouter à ${esc(t)} :</div><div class="mem">${o.map(addc).join("")}</div>`:""}</div>`}).join("");
+     ${o.length&&canEditT(t)?`<div class="lbl">Ajouter à ${esc(t)} :</div><div class="mem">${o.map(addc).join("")}</div>`:""}</div>`}).join("");
 }
+const pName=id=>S.players[id]?.name||"";
+const teamBy=t=>(S.meta.teamBy||{})[t]||"";
+const canEditP=id=>!!me&&(isAdmin()||id===me.id||(S.players[id]?.by||"")===me.id);
+const canEditT=t=>!!me&&(isAdmin()||teamBy(t)===me.id);
+const noRight=(what,by)=>toast(`Seul l'admin (${esc(adminName())})${by&&pName(by)&&by!==adminId()?" ou "+pName(by):""} peut modifier ${what}.`);
 function savePl(id){if(!S.players[id])return;if(db)queueWrite("players/"+id,()=>({...S.players[id]}),150);else saveLocal()}
 function addTeam(){const i=$("#newTeam"),n=i.value.trim();if(!n){toast("Donne un nom à l'équipe.");i.focus();return}
   if(teams().some(t=>t.toLowerCase()===n.toLowerCase())){toast("Cette équipe existe déjà.");return}
-  S.meta.teams=[...(S.meta.teams||[]),n];saveMeta();i.value="";render();toast("Équipe "+n+" créée : ajoute les joueurs dedans")}
+  S.meta.teams=[...(S.meta.teams||[]),n];S.meta.teamBy={...(S.meta.teamBy||{}),[n]:me?.id||""};saveMeta();i.value="";render();toast("Équipe "+n+" créée : ajoute les joueurs dedans")}
 function setTeam(id,t){const p=S.players[id];if(!p)return;p.team=t;savePl(id);render();toast(t?p.name+" rejoint "+t:p.name+" n'a plus d'équipe")}
 function recapHTML(id){
   const c=cand(id),ps=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name));
@@ -799,6 +808,7 @@ function openFlip(id){
 function closeFlip(){$("#flipov").hidden=true;S.flip=null;if(!S.open)document.body.style.overflow=""}
 let tmEdit=null;
 function openEditTeam(t){
+  if(!canEditT(t)){noRight("cette équipe",teamBy(t));return}
   const ps=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name));
   tmEdit={old:t,sel:new Set(ps.filter(([,p])=>teamOf(p)===t).map(([id])=>id))};
   openSheet(`<div class="hd"><h2>Modifier l'équipe</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
@@ -809,9 +819,11 @@ function openEditTeam(t){
 }
 function saveTeam(){
   if(!tmEdit)return;const n=$("#tmName").value.trim(),old=tmEdit.old;
+  if(!canEditT(old)){noRight("cette équipe",teamBy(old));return}
   if(!n){toast("Donne un nom à l'équipe.");return}
   if(n.toLowerCase()!==old.toLowerCase()&&teams().some(x=>x.toLowerCase()===n.toLowerCase())){toast("Cette équipe existe déjà.");return}
-  S.meta.teams=[...new Set([...(S.meta.teams||[]).filter(x=>x!==old),n])];saveMeta();
+  S.meta.teams=[...new Set([...(S.meta.teams||[]).filter(x=>x!==old),n])];
+  if(n!==old){const tb={...(S.meta.teamBy||{})};if(tb[old]!==undefined){tb[n]=tb[old];delete tb[old]}S.meta.teamBy=tb}saveMeta();
   Object.entries(S.players).forEach(([id,p])=>{
     const want=tmEdit.sel.has(id),cur=teamOf(p);
     if(want&&cur!==n){p.team=n;savePl(id)}
@@ -824,14 +836,15 @@ function askDelTeam(t){
   const n=Object.values(S.players).filter(p=>teamOf(p)===t).length;
   openSheet(`<div class="hd"><h2>Supprimer l'équipe ${esc(t)} ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">${n?`${n} joueur${n>1?"s":""} se retrouver${n>1?"ont":"a"} « Sans équipe ». Leurs pronos et leurs points sont conservés.`:"Cette équipe n'a aucun joueur."}</p><div class="row"><button class="btn danger" data-deltmok="${esc(t)}">Supprimer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"deltm");
 }
-function delTeam(t){if(!isAdmin()){toast(`Seul l'admin (${adminName()}) peut supprimer une équipe.`);return}S.meta.teams=(S.meta.teams||[]).filter(x=>x!==t);saveMeta();Object.entries(S.players).forEach(([id,p])=>{if(teamOf(p)===t){p.team="";savePl(id)}});render();toast("Équipe "+t+" supprimée")}
+function delTeam(t){if(!isAdmin()){toast(`Seul l'admin (${adminName()}) peut supprimer une équipe.`);return}S.meta.teams=(S.meta.teams||[]).filter(x=>x!==t);if(S.meta.teamBy){const tb={...S.meta.teamBy};delete tb[t];S.meta.teamBy=tb}saveMeta();Object.entries(S.players).forEach(([id,p])=>{if(teamOf(p)===t){p.team="";savePl(id)}});render();toast("Équipe "+t+" supprimée")}
 let edit=null;
 function openEditP(id){
   const isNew=!id,used=Object.values(S.players).map(x=>x.color);
   const p=isNew?{name:"",color:COLORS.find(c=>!used.includes(c))||COLORS[0],photo:""}:S.players[id];if(!p)return;
+  if(!isNew&&!canEditP(id)){noRight("ce profil",p.by);return}
   edit={id,name:p.name,color:p.color,photo:okPh(p.photo)?p.photo:""};
   openSheet(`<div class="hd"><h2>${isNew?"Nouveau joueur":id===me?.id?"Mon profil":"Profil de "+esc(p.name)}</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
-   <div class="row" style="margin-bottom:14px"><span id="edAv"></span><label class="btn sm" for="edPhoto" style="display:inline-flex;align-items:center">Choisir une photo</label><button class="btn sm ghost" data-act="ed-nophoto">Retirer la photo</button><input id="edPhoto" type="file" accept="image/*" hidden></div>
+   <div class="row" style="margin-bottom:14px"><span id="edAv"></span><label class="btn sm" for="edPhoto" style="display:inline-flex;align-items:center">Choisir une photo</label><button class="btn sm ghost" id="edNoPh" data-act="ed-nophoto">Retirer la photo</button><input id="edPhoto" type="file" accept="image/*" hidden></div>
    <div class="field"><label for="edPName">Prénom ou pseudo</label><input id="edPName" maxlength="24" value="${esc(p.name)}" ${isNew?"autofocus":""}></div>
    <div class="field" id="edColF"><label>Couleur (si pas de photo)</label><div class="colors">${COLORS.map(c=>`<button style="background:${c}" data-ecol="${c}" aria-pressed="${c===p.color}" aria-label="Couleur"></button>`).join("")}</div></div>
    <div class="field"><label>Équipe</label><input id="edTeam" type="hidden" value="${esc(teamOf(p))}">
@@ -841,7 +854,7 @@ function openEditP(id){
    ${!isNew&&id===me?.id?`<button class="btn ghost" data-act="who" style="width:100%;margin-top:8px">Ce n'est pas toi ? Changer de profil</button>`:""}`,"editp");
   drawEdAv();
 }
-function drawEdAv(){const el=$("#edAv");if(!el)return;const cf=$("#edColF");if(cf)cf.style.display=edit.photo?"none":"";el.innerHTML=avH({...edit,name:$("#edPName")?.value||edit.name});el.firstChild.style.cssText+=";width:64px;height:64px;font-size:22px"}
+function drawEdAv(){const el=$("#edAv");if(!el)return;const cf=$("#edColF");if(cf)cf.style.display=edit.photo?"none":"";const np=$("#edNoPh");if(np)np.style.display=edit.photo?"":"none";el.innerHTML=avH({...edit,name:$("#edPName")?.value||edit.name});el.firstChild.style.cssText+=";width:64px;height:64px;font-size:22px"}
 function compressAvatar(file){
   return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
     img.onload=()=>{const S2=180,m=Math.min(img.width,img.height),cv=document.createElement("canvas");cv.width=cv.height=S2;
@@ -852,12 +865,13 @@ async function saveEditP(){
   const name=$("#edPName").value.trim();if(!name){toast("Indique un prénom.");return}
   if(!edit.id){
     const nid="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    const np={...blankP(),name,color:edit.color,photo:edit.photo,team:$("#edTeam").value.trim()};S.players[nid]=np;
+    const np={...blankP(),name,color:edit.color,photo:edit.photo,team:$("#edTeam").value.trim(),by:me?.id||nid};S.players[nid]=np;
     if(db){try{await db.doc("players/"+nid).set({...np})}catch(e){handleErr(e);delete S.players[nid];return}}else saveLocal();
     if(!me){me={id:nid,name,color:edit.color};store("me",me)}
     closeSheet();render();toast(name+" a rejoint la partie");return;
   }
   const id=edit.id,p=S.players[id];if(!p)return;
+  if(!canEditP(id)){noRight("ce profil",p.by);return}
   p.name=name;p.color=edit.color;p.photo=edit.photo;p.team=$("#edTeam").value.trim();
   if(id===me?.id){me={...me,name,color:edit.color};store("me",me);savePlayer()}
   else if(db){try{await db.doc("players/"+id).set({...p})}catch(e){handleErr(e)}}else saveLocal();
@@ -921,16 +935,18 @@ function openWho(){
   const ps=Object.entries(S.players);
   openSheet(`<div class="hd"><h2>Qui regarde ce soir ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
    ${ps.length?`<p class="muted">Reprends ton profil :</p><div class="plist">${ps.map(([id,p])=>`<button data-join="${esc(id)}">${avH(p)}${esc(p.name)}</button>`).join("")}</div><p class="muted">Ou crée un nouveau joueur :</p>`:'<p class="muted">Choisis ton prénom et ta couleur pour commencer tes pronos.</p>'}
-   <div class="field"><label for="newName">Prénom ou pseudo</label><input id="newName" maxlength="24" autocomplete="nickname" autofocus></div>
+   <div class="newrow"><span id="newAv" aria-hidden="true"></span><div class="field"><label for="newName">Prénom ou pseudo</label><input id="newName" maxlength="24" autocomplete="nickname" autofocus></div></div>
    <div class="field"><label>Couleur</label><div class="colors" id="newColors">${COLORS.map((c,i)=>`<button style="background:${c}" data-ncol="${c}" aria-pressed="${i===ps.length%COLORS.length}" aria-label="Couleur"></button>`).join("")}</div></div>
    <button class="btn gold" data-act="create" style="width:100%">C'est parti</button>`,"who");
+  drawNewAv();
 }
+function drawNewAv(){const el=$("#newAv");if(!el)return;el.innerHTML=avH({name:$("#newName")?.value,color:$("#newColors [aria-pressed=true]")?.dataset.ncol||COLORS[0]});el.firstChild.style.cssText+=";width:56px;height:56px;font-size:20px"}
 function createPlayer(){
   const name=$("#newName").value.trim();if(!name){toast("Indique ton prénom.");return}
   const col=$("#newColors [aria-pressed=true]")?.dataset.ncol||COLORS[0];
   const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   me={id,name,color:col};store("me",me);
-  S.players[id]={...blankP(),name,color:col};
+  S.players[id]={...blankP(),name,color:col,by:id};
   if(db)db.doc("players/"+id).set({...S.players[id]}).catch(handleErr);else saveLocal();
   closeSheet();render();toast(`Bienvenue ${name} !`);
 }
@@ -1011,13 +1027,12 @@ document.addEventListener("click",e=>{
   if(d.reply){if(!requireMe())return;S.replyTo=d.reply;renderReplyBar();$("#msgText").focus();return}
   if(d.at){insertMention(d.at);return}
   if(d.join){joinPlayer(d.join);return}
-  if(d.ncol){t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));return}
+  if(d.ncol){t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));drawNewAv();return}
   if(d.editp){openEditP(d.editp);return}
   if(d.delp){askDelP(d.delp);return}
   if(d.delok){delP(d.delok);return}
   if(d.tm!==undefined){const i=$("#edTeam");if(i)i.value=d.tm;t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));return}
-  if(d.tin){setTeam(d.tin,t.closest(".tcard").dataset.team);return}
-  if(d.tout){setTeam(d.tout,"");return}
+  if(d.tin||d.tout){const tm=t.closest(".tcard").dataset.team;if(!canEditT(tm)){noRight("cette équipe",teamBy(tm));return}d.tin?setTeam(d.tin,tm):setTeam(d.tout,"");return}
   if(d.deltm){askDelTeam(d.deltm);return}
   if(d.deltmok!==undefined){closeSheet();delTeam(d.deltmok);return}
   if(d.edtm){openEditTeam(d.edtm);return}
@@ -1077,6 +1092,7 @@ async function saveNote(){
 }
 document.addEventListener("input",e=>{
   if(e.target.id==="edPName"){drawEdAv();return}
+  if(e.target.id==="newName"){drawNewAv();return}
   if(e.target.id==="msgText"){mentionSuggest();return}
   if(e.target.id==="emoQ"){syncClr();emoSearch(e.target.value);return}
   if(e.target.id!=="myNote"||!S.open)return;
@@ -1130,7 +1146,7 @@ async function connect(){
     render();
   },onErr);
   db.doc("meta/state").onSnapshot(snap=>{
-    if(snap.exists&&!(queues["meta/state"]&&queues["meta/state"].pending)){const v=snap.data();S.meta={r15:[...(v.r15||[])],r5:[...(v.r5||[])],rank:[...(v.rank||["","","","",""])],lock:{...(v.lock||{})},teams:[...(v.teams||[])],admin:v.admin||""}}
+    if(snap.exists&&!(queues["meta/state"]&&queues["meta/state"].pending)){const v=snap.data();S.meta={r15:[...(v.r15||[])],r5:[...(v.r5||[])],rank:[...(v.rank||["","","","",""])],lock:{...(v.lock||{})},teams:[...(v.teams||[])],teamBy:{...(v.teamBy||{})},admin:v.admin||""}}
     render();
   },onErr);
   db.collection("msgs").orderBy("ts","desc").limit(200).onSnapshot(snap=>{
