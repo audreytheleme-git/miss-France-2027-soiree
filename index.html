@@ -249,12 +249,15 @@ footer img{width:60px;display:block;margin:0 auto 8px}
 .glitter i{position:absolute;font-style:normal;line-height:1;color:#fff6d8;text-shadow:0 0 6px #ffd76a,0 0 12px rgba(226,207,158,.9);opacity:0;transform:scale(.3);animation:twinkle 2.4s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(20deg)}60%{opacity:.9;transform:scale(.85) rotate(35deg)}}
 @keyframes shine{0%{background-position:-150% 0}55%,100%{background-position:250% 0}}
+.wcrown{position:absolute;top:2%;left:50%;transform:translateX(-50%) rotate(-6deg);transform-origin:50% 100%;visibility:hidden}.wcrown.fit{visibility:visible}.wcrown{font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px rgba(80,55,20,.5)) drop-shadow(0 0 8px rgba(255,215,120,.9));animation:crown 2.6s ease-in-out infinite;pointer-events:none;z-index:1}
+
+@keyframes crown{0%,100%{transform:translateX(-50%) translateY(0) rotate(-6deg)}50%{transform:translateX(-50%) translateY(-3%) rotate(5deg)}}
 .wtag{position:absolute;bottom:0;left:0;right:0;padding:4px 6px;font-size:13px;font-weight:700;text-align:center;color:#fff;background:var(--goldg);text-shadow:0 1px 1px rgba(80,55,20,.4)}
 .card.winner{border-color:transparent;box-shadow:0 0 0 3px #e2cf9e,0 0 18px rgba(226,207,158,.9);animation:wglow 2.4s ease-in-out infinite}
 @keyframes wglow{50%{box-shadow:0 0 0 3px #c5a46c,0 0 26px rgba(255,215,120,.95)}}
 .big .ph,.pph{position:relative}
 .pph.pw{box-shadow:0 0 0 3px #e2cf9e,0 0 16px rgba(255,215,120,.9)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.glitter,.glitter i,.card.winner{animation:none!important}.glitter i{opacity:.8;transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.glitter,.glitter i,.card.winner,.wcrown{animation:none!important}.glitter i{opacity:.8;transform:none}}
 </style>
 </head>
 <body>
@@ -390,7 +393,20 @@ const dhm=ts=>ts?new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"s
 const hm=ts=>{if(!ts)return "";const h=new Date(ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});return dayKey(ts)===dayKey(Date.now())?h:new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+h};
 const isWinner=id=>!!id&&(S.meta.rank||[])[0]===id;
 const GLIT=Array.from({length:14},(_,i)=>{const r=(n)=>((Math.sin(i*97.3+n)*43758.5)%1+1)%1;return `<i style="left:${(r(1)*92+2).toFixed(1)}%;top:${(r(2)*88+4).toFixed(1)}%;animation-delay:${(r(3)*2.4).toFixed(2)}s;font-size:${(10+r(4)*12).toFixed(0)}px">${i%3?"✦":"✧"}</i>`}).join("");
-const glitter=id=>isWinner(id)?`<span class="glitter" aria-hidden="true">${GLIT}</span><span class="wtag">👑 Miss France 2027</span>`:"";
+// position du haut de la tête sur chaque photo : [centre x %, haut y %, largeur tête %]
+const HEAD={"alsace":[36.5,3.7,22.5],"aquitaine":[53.5,8.7,19.3],"auvergne":[52.8,2.6,20.4],"azur":[51.8,5.3,21.9],"bourgogne":[59.1,9.6,16.6],"bretagne":[45.6,2.7,20.2],"centre":[47.8,5.6,18.7],"champagne":[46.4,7.2,17.4],"corse":[51.8,6.0,18.7],"franche-comte":[34.3,6.2,21.9],"guadeloupe":[50.2,4.0,28.2],"guyane":[45.9,9.3,24.4],"idf":[54.8,1.8,22.1],"languedoc":[48.4,10.9,17.6],"limousin":[42.7,10.9,17.7],"lorraine":[52.0,10.8,19.9],"martinique":[53.1,9.5,17.9],"mayotte":[46.2,12.8,15.9],"midi-pyrenees":[45.3,7.1,18.0],"nc":[58.6,8.8,22.1],"nord":[50.3,7.1,26.4],"normandie":[50.6,9.6,17.2],"pdl":[50.2,12.1,19.7],"picardie":[52.8,9.4,18.0],"poitou":[51.2,7.2,20.0],"provence":[40.6,7.8,22.1],"reunion":[57.2,11.1,23.5],"rhone-alpes":[50.6,9.6,18.0],"roussillon":[61.0,11.3,17.9],"stm-stb":[46.8,6.2,21.6],"tahiti":[51.1,9.5,25.6]};
+const CROWN=id=>`<span class="wcrown" data-c="${id}" aria-hidden="true">👑</span>`;
+function fitCrown(el){const box=el.parentElement,img=box&&box.querySelector("img"),hd=HEAD[el.dataset.c];
+  if(!img||!hd)return;if(!img.complete||!img.naturalWidth){img.addEventListener("load",()=>fitCrown(el),{once:true});return}
+  const W=box.offsetWidth,H=box.offsetHeight;if(!W||!H)return;
+  const nw=img.naturalWidth,nh=img.naturalHeight,k=Math.max(W/nw,H/nh),dw=nw*k,dh=nh*k,ox=(W-dw)*.5,oy=(H-dh)*.12;
+  const x=ox+hd[0]/100*dw,y=oy+hd[1]/100*dh,fs=Math.max(14,hd[2]/100*dw*1.05);
+  let f=fs;if(y-f*.78<-f*.06)f=Math.max(fs*.7,(y+2)/.72);const t=Math.max(-f*.06,y-f*.78);
+  el.style.left=x+"px";el.style.top=t+"px";el.style.fontSize=f+"px";el.classList.add("fit")}
+const fitCrowns=()=>document.querySelectorAll(".wcrown").forEach(fitCrown);
+new MutationObserver(m=>{if(m.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(".wcrown")||n.querySelector(".wcrown")))))requestAnimationFrame(fitCrowns)}).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener("resize",()=>requestAnimationFrame(fitCrowns));
+const glitter=id=>isWinner(id)?`<span class="glitter" aria-hidden="true">${GLIT}</span>${CROWN(id)}<span class="wtag">👑 Miss France 2027</span>`:"";
 const RANKS=["Miss France","1re dauphine","2e dauphine","3e dauphine","4e dauphine"];
 const LS="mf27-";
 
@@ -555,7 +571,7 @@ function renderGrid(){
   if(S.stage==="sF"){
     const arr=S.resMode?(S.meta.rank||[]):(p.rank||[]),ORDER=[3,1,0,2,4],LBL=["♛","2","3","4","5"],SUB=["Miss France","1re dauph.","2e dauph.","3e dauph.","4e dauph."];
     $("#crownBox").innerHTML=`<p class="muted" style="margin:0 0 6px">${S.resMode?"Résultat officiel":"Mon podium"}</p><div class="podium">${ORDER.map(i=>{const c=arr[i]?cand(arr[i]):null;
-      return `<div class="pod p${i+1}">${c?`<button class="pph${isWinner(c.id)?" pw":""}" ${locked("sF")?`data-flip="${c.id}"`:`data-open="${c.id}"`} aria-label="Voir Miss ${esc(c.region)}">${photoHTML(c)}${isWinner(c.id)?`<span class="glitter" aria-hidden="true">${GLIT}</span>`:""}</button>`:`<div class="pph empty">?</div>`}<div class="pnm">${c?esc(SHORTREG[c.region]||c.region):"—"}</div><div class="pstep"><b>${LBL[i]}</b><small>${SUB[i]}</small></div></div>`}).join("")}</div>`;
+      return `<div class="pod p${i+1}">${c?`<button class="pph${isWinner(c.id)?" pw":""}" ${locked("sF")?`data-flip="${c.id}"`:`data-open="${c.id}"`} aria-label="Voir Miss ${esc(c.region)}">${photoHTML(c)}${isWinner(c.id)?`<span class="glitter" aria-hidden="true">${GLIT}</span>${CROWN(c.id)}`:""}</button>`:`<div class="pph empty">?</div>`}<div class="pnm">${c?esc(SHORTREG[c.region]||c.region):"—"}</div><div class="pstep"><b>${LBL[i]}</b><small>${SUB[i]}</small></div></div>`}).join("")}</div>`;
   } else $("#crownBox").innerHTML="";
   // filtres
   const q=norm(S.q.trim());
