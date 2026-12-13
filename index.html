@@ -34,6 +34,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .stages button{min-height:44px;font-weight:500;font-size:15px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
 .stages{gap:6px;padding:6px 0 8px;margin:0!important;border-top:1px solid var(--line)}.stages button{flex-direction:column;gap:0;min-height:50px;border:1px solid var(--line)!important;border-radius:10px;background:#fff;line-height:1.15;padding:4px 2px}.stages .sic{font-size:18px;filter:grayscale(1);opacity:.55}.stages small{display:block;font-size:10px;text-transform:none;letter-spacing:0}
 .stages button[aria-pressed=true]{color:#fff;background:var(--navy);border-color:var(--navy)!important;font-weight:700;box-shadow:0 0 0 2px var(--gold) inset,0 3px 8px rgba(4,37,76,.25)}.stages button[aria-pressed=true] .sic{filter:none;opacity:1}.stages button[aria-pressed=true] small{color:var(--gold)}
+.stages{padding:5px 0 7px!important}.stages button{min-height:40px!important;padding:3px 2px!important;justify-content:center}.srow{display:inline-flex;align-items:center;gap:5px}.stages .sic{font-size:15px!important}.stages small{line-height:1.1;margin-top:1px}
 .stages small{font-size:11px;text-transform:none;letter-spacing:0;color:var(--gold)}
 .bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:16px 0 10px}
 .count{font-size:28px;font-style:italic;font-weight:300}
@@ -196,8 +197,9 @@ section.view{display:none}section.view.on{display:block}
 .at{color:var(--rose)}
 .msg.me-at .bub{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose)}
 .rxrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.rx{min-height:30px;padding:0 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:14px}
-.rx[aria-pressed=true]{border-color:var(--navy);background:#eef2f8}
+.rx{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 6px 0 9px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:14px}
+.rx[aria-pressed=true]{border-color:var(--navy);background:#eef2f8}.rx[data-emo]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.wr{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.wre{font-size:24px;line-height:1.2}.wrl{display:flex;flex-wrap:wrap;gap:6px}.wrp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border:1px solid var(--line);border-radius:99px;font-size:14px}.wrp .av{width:24px;height:24px;font-size:10px}.rxhint{font-size:12px;color:var(--muted);margin:2px 0 0}
+.rxav{display:inline-flex}.rxav .av{width:20px;height:20px;font-size:9px;border:1.5px solid #fff;margin-left:-6px}.rxav .av:first-child{margin-left:0}.rxn{font-size:12px;color:var(--muted)}
 .rx.add{color:var(--muted);font-size:13px}
 .rxpick{display:flex;gap:4px;margin-top:4px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:99px;width:max-content;max-width:100%}
 .rxpick[hidden]{display:none}
@@ -568,7 +570,7 @@ function renderHeader(){
   document.querySelectorAll("#hotStages button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.stage));
   document.querySelectorAll("#stages button").forEach(b=>{
     b.setAttribute("aria-pressed",b.dataset.s===S.stage);
-    const lk=locked(b.dataset.s);b.innerHTML=`<span class="sic">${STAGES[b.dataset.s].ic}</span><span class="slb">${esc(STAGES[b.dataset.s].label)}${lk?' <small>Vote fermé</small>':''}</span>`;
+    const lk=locked(b.dataset.s);b.innerHTML=`<span class="srow"><span class="sic" aria-hidden="true">${STAGES[b.dataset.s].ic}</span><span class="slb">${esc(STAGES[b.dataset.s].label)}</span></span>${lk?'<small>Vote fermé</small>':''}`;
   });
   const n=S.msgs.length-S.seenMsgs,u=$("#unread");
   if(S.view!=="feed"&&n>0){u.hidden=false;u.textContent=n>9?"9+":n}else u.hidden=true;
@@ -664,7 +666,7 @@ function renderFeed(){
     const dk=dayKey(m.ts),sep=dk!==lastDay?`<div class="daysep"><span>${esc(dayLbl(m.ts))}</span></div>`:"";lastDay=dk;
     const c=m.cand?cand(m.cand):null;const t=new Date(m.ts);const re=m.re||{};
     const rp=m.reply&&m.reply.id?(byId[m.reply.id]||m.reply):null;
-    const chips=Object.keys(re).filter(e=>(re[e]||[]).length).map(e=>`<button class="rx" data-react="${esc(m.id)}" data-emo="${e}" aria-pressed="${!!me&&(re[e]||[]).includes(me.id)}" title="${esc((re[e]||[]).map(id=>S.players[id]?.name||"?").join(", "))}">${e} ${(re[e]||[]).length}</button>`).join("");
+    const chips=Object.keys(re).filter(e=>(re[e]||[]).length).map(e=>`<button class="rx" data-react="${esc(m.id)}" data-emo="${e}" aria-pressed="${!!me&&(re[e]||[]).includes(me.id)}" title="${esc((re[e]||[]).map(id=>S.players[id]?.name||"?").join(", "))}" aria-label="${e} : ${esc((re[e]||[]).map(id=>S.players[id]?.name||"?").join(", "))}"><span aria-hidden="true">${e}</span><span class="rxav" aria-hidden="true">${(re[e]||[]).slice(0,4).map(id=>avH(S.players[id]||{name:"?"})).join("")}</span>${(re[e]||[]).length>4?`<span class="rxn" aria-hidden="true">+${(re[e]||[]).length-4}</span>`:""}</button>`).join("");
     return sep+`<div class="msg${mentionsMe(m)?" me-at":""}" id="m-${esc(m.id||"")}">${avH(S.players[m.who]||m)}<div><div class="bub"><div class="who">${esc(m.name)}<small>${t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</small></div>${rp?`<div class="quote">↩ ${esc(rp.name)} : ${esc(String(rp.text||"").slice(0,80))}</div>`:""}${c?`<button class="about" data-open="${esc(c.id)}">📍 Miss ${esc(c.region)} › voir sa fiche</button>`:""}<p>${fmtText(m.text)}</p></div>
      ${m.id?`<div class="rxrow">${chips}<button class="rx add" data-rxpick="${esc(m.id)}" aria-label="Réagir">☺ +</button><button class="rx add" data-reply="${esc(m.id)}">Répondre</button>${isAdmin()?`<button class="rx add del" data-delmsg="${esc(m.id)}" aria-label="Supprimer ce message">🗑 Supprimer</button>`:""}</div><div class="rxpick" id="rp-${esc(m.id)}" hidden>${EMOJIS.map(e=>`<button data-react="${esc(m.id)}" data-emo="${e}">${e}</button>`).join("")}<button class="more" data-emoall="${esc(m.id)}" aria-label="Tous les émojis">＋</button></div>`:""}</div></div>`}).join("")
    :`<p class="empty-st">Le fil est vide. Lance la discussion : robe, discours, chorégraphie…</p>`;
@@ -889,6 +891,16 @@ function setAdmin(id){
   if(!isAdmin()||!S.players[id])return;
   S.meta.admin=id;saveMeta();closeSheet();render();toast(`${S.players[id].name} est maintenant admin.`);
 }
+function openWhoReacted(mid){
+  const m=S.msgs.find(x=>x.id===mid);if(!m)return;const re=m.re||{};
+  const rows=Object.keys(re).filter(e=>(re[e]||[]).length).map(e=>`<div class="wr"><span class="wre">${e}</span><div class="wrl">${re[e].map(id=>{const p=S.players[id]||{name:"?"};return `<span class="wrp">${avH(p)}${esc(p.name)}</span>`}).join("")}</div></div>`).join("");
+  openSheet(`<div class="hd"><h2>Réactions</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>${rows||'<p class="muted">Aucune réaction.</p>'}`,"whore");
+}
+/* appui long sur une réaction : voir qui a réagi */
+{let t=null;
+ document.addEventListener("pointerdown",e=>{const b=e.target.closest(".rx[data-emo]");if(!b)return;S._lp=false;clearTimeout(t);t=setTimeout(()=>{S._lp=true;openWhoReacted(b.dataset.react)},500)});
+ ["pointerup","pointercancel","pointerleave","scroll"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(t),true));
+ document.addEventListener("contextmenu",e=>{if(e.target.closest(".rx[data-emo]"))e.preventDefault()});}
 function openIntro(){
   store("intro",1);
   openSheet(`<div class="intro"><button class="x" data-act="close" aria-label="Fermer">×</button>
@@ -987,6 +999,7 @@ document.addEventListener("click",e=>{
   if(d.heart){toggleHeart(d.heart);return}
   if(d.open){candSheet(d.open);return}
   if(d.flip){openFlip(d.flip);return}
+  if(d.react&&S._lp){S._lp=false;return}
   if(d.react){react(d.react,d.emo);const pk=$("#rp-"+CSS.escape(d.react));if(pk)pk.hidden=true;if(S.open==="emo")closeSheet();return}
   if(d.emoall){emoPicker(d.emoall);return}
   if(d.clr){const i=document.getElementById(d.clr);if(i){i.value="";if(d.clr==="q"){S.q="";renderGrid()}else emoSearch("");syncClr();if(d.clr==="q")i.blur()}return}
