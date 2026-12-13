@@ -24,7 +24,8 @@ h2::before,h3::before{content:"✦ ";font-style:normal}
 header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:var(--safe-t)}
 .top{display:flex;align-items:center;gap:10px;padding:8px 0 6px}
 .top img{flex:none;width:52px;height:auto;display:block}
-.top h1{font-size:clamp(19px,5.2vw,30px);white-space:nowrap}@media(max-width:400px){.top{gap:6px}.home{gap:6px}.home img{height:38px!important}.me{max-width:34vw}.help{width:32px!important;height:32px!important}}
+.top h1{font-size:clamp(19px,5.2vw,30px);white-space:nowrap}@media(max-width:400px){.top h1{font-size:clamp(16px,4.9vw,21px)}.top{gap:6px}.home{gap:6px}.home img{height:38px!important}.me{max-width:34vw}.help{width:32px!important;height:32px!important}}
+@media(max-width:360px){.home img{height:30px!important}.top h1{font-size:15px!important}.top,.home{gap:4px!important}.help{width:28px!important;height:28px!important;font-size:14px!important}.me{max-width:30vw}}
 .home{flex:1;display:flex;align-items:center;gap:10px;padding:0;text-align:left;min-width:0}
 .help{flex:none;width:32px;height:32px;border-radius:50%;border:0;color:#7f6234;font-weight:700;font-size:16px;line-height:1;background:#f6efe1}.help:hover{background:#efe3cb}
 .me{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:99px;font-size:14px;font-weight:500;max-width:40vw;color:var(--navy)}
@@ -34,7 +35,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .stages button{min-height:44px;font-weight:500;font-size:15px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
 .stages{gap:6px;padding:6px 0 8px;margin:0!important;border-top:1px solid var(--line)}.stages button{flex-direction:column;gap:0;min-height:50px;border:1px solid var(--line)!important;border-radius:10px;background:#fff;line-height:1.15;padding:4px 2px}.stages .sic{font-size:18px;filter:grayscale(1);opacity:.55}.stages small{display:block;font-size:10px;text-transform:none;letter-spacing:0}
 .stages button[aria-pressed=true]{color:#fff;background:var(--navy);border-color:var(--navy)!important;font-weight:700;box-shadow:0 0 0 2px var(--gold) inset,0 3px 8px rgba(4,37,76,.25)}.stages button[aria-pressed=true] .sic{filter:none;opacity:1}.stages button[aria-pressed=true] small{color:var(--gold)}
-.stages{padding:5px 0 7px!important}.stages button{min-height:40px!important;padding:3px 2px!important;justify-content:center}.srow{display:inline-flex;align-items:center;gap:5px}.stages .sic{font-size:15px!important}.stages small{line-height:1.1;margin-top:1px}
+.stages{padding:5px 0 7px!important}.stages button{min-height:40px!important;padding:3px 2px!important;justify-content:center}.srow{display:inline-flex;align-items:center;gap:5px}.stages .sic{font-size:12px!important}.stages small{line-height:1.1;margin-top:1px}
 .stages small{font-size:11px;text-transform:none;letter-spacing:0;color:var(--gold)}
 .bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:16px 0 10px}
 .count{font-size:28px;font-style:italic;font-weight:300}
@@ -564,7 +565,7 @@ function render(){
   checkMentions();
 }
 function renderHeader(){
-  {const mp=myP()||me,ph=okPh(mp&&mp.photo)?mp.photo:"",el=$("#meAv");el.textContent=ph?"":me?initials(me.name):"?";el.style.backgroundColor=me?me.color:"var(--gold)";el.style.backgroundImage=ph?`url('${ph}')`:"none";el.style.backgroundSize="cover"}
+  {const mp=myP()||me,ph=okPh(mp&&mp.photo)?mp.photo:"",el=$("#meAv");el.textContent=ph?"":me?initials(me.name):"?";el.style.backgroundColor=me?me.color:"var(--gold)";el.style.backgroundImage=ph?`url('${ph}')`:"none";el.style.backgroundSize="cover";el.style.display=me?"":"none";$("#meBtn").style.paddingLeft=me?"":"12px"}
   $("#meName").textContent=me?me.name:"Qui es-tu ?";
   $("#stages").style.display=S.view==="grid"?"":"none";
   document.querySelectorAll("#hotStages button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===S.stage));
@@ -905,14 +906,14 @@ function openIntro(){
   store("intro",1);
   openSheet(`<div class="intro"><button class="x" data-act="close" aria-label="Fermer">×</button>
    <img src="img/logo.png" alt="Miss France" class="ilogo">
-   <h2 class="ititle">Nos pronos Miss France 2027</h2>
+   <h2 class="ititle">Nos pronos 2027</h2>
    <p class="ihook">Ce soir, c'est toi le jury !</p>
    <ol class="isteps">
     <li><span>🚀</span><div><b>Vote pour ton Top 12</b><small>Choisis les 12 candidates qui passeront le premier tour.</small></div></li>
     <li><span>⭐</span><div><b>Puis ton Top 5</b><small>Parmi les 12 qualifiées annoncées à la télé.</small></div></li>
     <li><span>👑</span><div><b>Et couronne ta Miss France</b><small>Classe tes 5 finalistes, de Miss France à 4e dauphine.</small></div></li>
    </ol>
-   <p class="imore">💬 Commente, mets tes coups de cœur et suis le classement en direct !</p>
+   <p class="imore">💬 Commente, mets tes coups de cœur et suis le classement en direct !<br>👆 Dans le fil, appuie longtemps sur une réaction pour voir qui l'a mise.</p>
    <button class="btn gold" data-act="introgo" style="width:100%">C'est parti !</button></div>`,"intro");
 }
 const firstStep=()=>{if(!load("intro"))openIntro();else if(!me)openWho()};
