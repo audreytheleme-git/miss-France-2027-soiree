@@ -136,6 +136,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .fcard.on{transform:rotateY(180deg)}
 .ff{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 3px var(--gold),0 20px 50px rgba(0,0,0,.35)}
 .ff.front img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+#fcard .front .wtag{display:none}#fcard .front .wcrown,#fcard .front .glitter{transition:opacity .25s}#fcard.on .front .wcrown,#fcard.on .front .glitter{opacity:0!important;visibility:hidden}
 .fcap{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(4,37,76,.85));color:#fff;font-size:20px;font-style:italic;text-align:center}
 .fcap small{display:block;font-style:normal;font-size:13px;opacity:.85}
 .ff.back{transform:rotateY(180deg);overflow-y:auto;padding:16px 16px 20px;background:#fff;cursor:default;overscroll-behavior:contain}
@@ -565,7 +566,7 @@ function renderGrid(){
   // bannière
   const lk=locked(S.stage);
   $("#banner").innerHTML=S.resMode
-   ?`<div class="banner res"><p><b>📺 ${S.stage==="sF"?"Touche le rang annoncé à la télé pour chaque finaliste.":"Coche les candidates annoncées à la télé."}</b> Les points se calculent tout seuls.</p><button class="btn sm gold" data-act="resoff">C'est fini</button><button class="btn sm ghost" data-act="askreset">Tout décocher</button></div>`
+   ?`<div class="banner res"><p><b>📺 ${S.stage==="sF"?"Touche le rang annoncé à la télé pour chaque finaliste.":"Coche les candidates annoncées à la télé."}</b> Les points se calculent tout seuls.</p><button class="btn sm ghost" data-act="askreset">Tout décocher</button><button class="btn sm gold" data-act="resoff">Enregistrer les résultats</button></div>`
    :`<div class="banner"><p>${lk?"🔒 Votes fermés, place au suspense.":"Votes ouverts : fais tes pronos avant l'annonce."}</p>${isAdmin()?`<button class="btn sm" data-act="lock">${lk?"🔓 Ouvrir les votes":"🔒 Fermer les votes"}</button>`:""}<button class="btn sm gold" data-act="reson">📺 La télé a annoncé</button></div>`;
   // couronne
   if(S.stage==="sF"){
