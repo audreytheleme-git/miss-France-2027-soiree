@@ -56,6 +56,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .step b{display:block;margin:4px 0 6px}
 .row.nowrap{flex-wrap:nowrap}.row.nowrap input{flex:1;min-width:0;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
 .tcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#fff}
+#plist .lbr{background:#fff;border:1px solid var(--line);border-radius:14px;gap:8px}#plist .lbr .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#plist .lbr .btn.ghost{padding:0 2px}
 .tcard .th{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tcard .th h3{margin:0;font-size:19px}
 .mem{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -75,7 +76,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .search{flex:1 1 160px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:#fff;padding:0 16px;font-size:16px}
 .btn{min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--line);font-weight:500;font-size:15px;background:#fff;color:var(--navy)}
 .btn.gold{background:var(--goldb);color:#fff;border:0;text-shadow:0 1px 1px rgba(40,25,5,.35)}
-.btn.navy{background:var(--navy);color:#fff;border:0}
+.btn.navy{background:var(--navy);color:#fff;border:0}.btn.danger{background:#bf4f49;color:#fff;border:0}.btn.danger:hover{background:#a8423d}
 .btn.ghost{background:none;border-color:transparent;padding-left:4px;padding-right:4px;color:#7f6234;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .btn[disabled]{opacity:.45;cursor:default}
@@ -98,6 +99,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 .heart{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.85)}
 .heart svg{width:20px;height:20px;fill:none;stroke:var(--navy);stroke-width:2}
 .heart[aria-pressed=true] svg{fill:var(--rose);stroke:var(--rose)}
+.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}.hbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.hbtn[aria-pressed=true]{background:#fdf0f5;border-color:var(--rose);color:#9e3a62;font-weight:600}.hbtn[aria-pressed=true] svg{fill:var(--rose);stroke:var(--rose)}
 .info{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
 .reg{font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;line-height:1.2}
 .nm{font-style:italic;font-size:18px;line-height:1.15;color:#7f6234}
@@ -360,8 +362,8 @@ footer img{width:60px;display:block;margin:0 auto 8px}
     </div>
     <div class="panel">
       <h2>Les joueurs</h2>
+      <button class="btn gold" data-act="addp" style="margin:4px 0 14px">+ Créer un joueur</button>
       <div class="lb" id="plist"></div>
-      <button class="btn gold" data-act="addp" style="margin-top:12px">+ Créer un joueur</button>
       <p class="muted">Sur un même téléphone, change de joueur avec « Changer de profil », en haut de cette page.</p>
     </div>
   </section>
@@ -590,7 +592,7 @@ function renderGrid(){
   const lk=locked(S.stage);
   $("#banner").innerHTML=!isAdmin()?"":S.resMode
    ?`<div class="adminbar res"><span class="adm ico" title="Saisie des résultats" aria-label="Saisie des résultats">📺</span><button class="btn sm" data-act="askreset">Tout décocher</button><button class="btn sm gold" data-act="resoff">Enregistrer les résultats</button></div>`
-   :`<div class="adminbar"><span class="adm ico" title="Admin" aria-label="Admin">🛠️</span><button class="btn sm sw" role="switch" aria-checked="${!lk}" data-act="lock" title="${lk?"Toucher pour ouvrir les votes":"Toucher pour fermer les votes"}"><span class="knob" aria-hidden="true"></span>${lk?"🔒 Votes fermés":"🔓 Votes ouverts"}</button><button class="btn sm gold" data-act="reson">📺 La télé a annoncé</button></div>`;
+   :`<div class="adminbar"><span class="adm ico" title="Admin" aria-label="Admin">🛠️</span><button class="btn sm sw" role="switch" aria-checked="${!lk}" data-act="lock" title="${lk?"Toucher pour ouvrir les votes":"Toucher pour fermer les votes"}"><span class="knob" aria-hidden="true"></span>${lk?"🔒 Votes fermés":"🔓 Votes ouverts"}</button><button class="btn sm gold" data-act="reson">📺 Annoncé à la TV</button></div>`;
   $("#hint").parentElement.style.display=$("#hint").textContent?"":"none";
   // couronne
   if(S.stage==="sF"){
@@ -696,7 +698,7 @@ function react(id,emo){
 }
 function askDelMsg(id){
   if(!isAdmin())return;const m=S.msgs.find(x=>x.id===id);if(!m)return;
-  openSheet(`<div class="hd"><h2>Supprimer ce message ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">${esc(m.name)} : « ${esc(String(m.text).slice(0,120))} »<br>Il disparaîtra du fil pour tous les joueurs.</p><div class="row"><button class="btn navy" data-delmsgok="${esc(id)}">Supprimer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"delmsg");
+  openSheet(`<div class="hd"><h2>Supprimer ce message ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">${esc(m.name)} : « ${esc(String(m.text).slice(0,120))} »<br>Il disparaîtra du fil pour tous les joueurs.</p><div class="row"><button class="btn danger" data-delmsgok="${esc(id)}">Supprimer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"delmsg");
 }
 function delMsg(id){
   if(!isAdmin())return;const m=S.msgs.find(x=>x.id===id);if(!m)return;
@@ -752,7 +754,7 @@ function renderTeam(){
   const mp=myP();
   $("#myTeam").innerHTML=!mp?"":`<div class="myteam"><b>Mon équipe</b>${teams().length?`<div class="row" role="group" aria-label="Mon équipe">${["",...teams()].map(t=>`<button class="chip" data-myteam="${esc(t)}" aria-pressed="${t===teamOf(mp)}">${t?esc(t):"Sans équipe"}</button>`).join("")}</div>`:'<p class="muted" style="margin:2px 0 0">Pas encore d\'équipe : crée-en une dans « Les équipes » ci-dessous.</p>'}</div>`;
   $("#adminInfo").innerHTML=isAdmin()?`<div class="admbox"><p><b>🛠️ Tu es l'admin de la soirée.</b> Tu ouvres et fermes les votes, tu saisis les résultats annoncés à la télé et tu peux supprimer des messages.</p><button class="btn sm" data-act="admxfer">Transférer l'admin à un autre joueur</button></div>`:`<p class="muted" style="margin:10px 0 0">🛠️ L'admin de la soirée est <b>${esc(adminName())}</b> : ouverture et fermeture des votes, saisie des résultats télé.</p>`;
-  $("#myCard").innerHTML=me?`${avH(mp||me)}<div><b style="font-size:18px">${esc(me.name)}</b><div class="muted">${isAdmin()?'<span class="adm">🛠️ Admin</span> ':""}${mp&&okPh(mp.photo)?"Photo de profil ajoutée":"Pas encore de photo"}</div></div>`:'<span class="muted">Aucun profil choisi.</span>';
+  $("#myCard").innerHTML=me?`${avH(mp||me)}<div><b style="font-size:18px">${esc(me.name)}</b>${isAdmin()?'<div style="margin-top:4px"><span class="adm">🛠️ Admin</span></div>':""}</div>`:'<span class="muted">Aucun profil choisi.</span>';
   $("#myCard").querySelector(".av")&&($("#myCard").querySelector(".av").style.cssText+=";width:56px;height:56px;font-size:20px");
   const row=([id,p])=>`<div class="lbr" style="grid-template-columns:34px minmax(0,1fr) auto auto">${avH(p)}<div><b>${esc(p.name)}${id===me?.id?' <span class="muted">(moi)</span>':""}${id===adminId()?' <span class="adm">🛠️ Admin</span>':""}</b><div class="muted">${teamOf(p)?"Équipe "+esc(teamOf(p)):"Sans équipe"}</div></div>${isAdmin()&&id!==adminId()?`<button class="btn sm ghost" data-delp="${esc(id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button>`:"<span></span>"}<button class="btn sm" data-editp="${esc(id)}">Modifier</button></div>`;
   const ps=Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name)),ts=teams();
@@ -760,7 +762,7 @@ function renderTeam(){
   const chip=([id,p],t)=>`<span class="mchip">${avH(p)}${esc(p.name)}<button class="rm" data-tout="${esc(id)}" aria-label="Retirer ${esc(p.name)} de ${esc(t)}">×</button></span>`;
   const addc=([id,p])=>`<button class="mchip add" data-tin="${esc(id)}">${avH(p)}+ ${esc(p.name)}${teamOf(p)?` <small>(${esc(teamOf(p))})</small>`:""}</button>`;
   $("#tlist").innerHTML=!ts.length?'<p class="muted" style="margin:0">Aucune équipe pour l\'instant.</p>':ts.map(t=>{const m=ps.filter(([,p])=>teamOf(p)===t),o=ps.filter(([,p])=>teamOf(p)!==t);
-    return `<div class="tcard" data-team="${esc(t)}"><div class="th"><h3>${esc(t)}</h3><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm ghost" data-deltm="${esc(t)}">Supprimer</button><button class="btn sm" data-edtm="${esc(t)}">Modifier</button></div></div>
+    return `<div class="tcard" data-team="${esc(t)}"><div class="th"><h3>${esc(t)}</h3><div class="row" style="gap:4px;flex-wrap:nowrap">${isAdmin()?`<button class="btn sm ghost" data-deltm="${esc(t)}">Supprimer</button>`:""}<button class="btn sm" data-edtm="${esc(t)}">Modifier</button></div></div>
      <div class="mem">${m.length?m.map(x=>chip(x,t)).join(""):'<span class="muted">Personne pour l\'instant.</span>'}</div>
      ${o.length?`<div class="lbl">Ajouter à ${esc(t)} :</div><div class="mem">${o.map(addc).join("")}</div>`:""}</div>`}).join("");
 }
@@ -814,7 +816,12 @@ function saveTeam(){
   });
   tmEdit=null;closeSheet();render();toast("Équipe enregistrée ✓");
 }
-function delTeam(t){S.meta.teams=(S.meta.teams||[]).filter(x=>x!==t);saveMeta();Object.entries(S.players).forEach(([id,p])=>{if(teamOf(p)===t){p.team="";savePl(id)}});render();toast("Équipe "+t+" supprimée")}
+function askDelTeam(t){
+  if(!isAdmin()){toast(`Seul l'admin (${adminName()}) peut supprimer une équipe.`);return}
+  const n=Object.values(S.players).filter(p=>teamOf(p)===t).length;
+  openSheet(`<div class="hd"><h2>Supprimer l'équipe ${esc(t)} ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">${n?`${n} joueur${n>1?"s":""} se retrouver${n>1?"ont":"a"} « Sans équipe ». Leurs pronos et leurs points sont conservés.`:"Cette équipe n'a aucun joueur."}</p><div class="row"><button class="btn danger" data-deltmok="${esc(t)}">Supprimer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"deltm");
+}
+function delTeam(t){if(!isAdmin()){toast(`Seul l'admin (${adminName()}) peut supprimer une équipe.`);return}S.meta.teams=(S.meta.teams||[]).filter(x=>x!==t);saveMeta();Object.entries(S.players).forEach(([id,p])=>{if(teamOf(p)===t){p.team="";savePl(id)}});render();toast("Équipe "+t+" supprimée")}
 let edit=null;
 function openEditP(id){
   const isNew=!id,used=Object.values(S.players).map(x=>x.color);
@@ -857,7 +864,7 @@ function askDelP(id){
   if(!isAdmin()){toast(`Seul l'admin (${adminName()}) peut supprimer un profil.`);return}
   if(id===adminId()){toast("Transfère d'abord l'admin à un autre joueur.");return}
   const p=S.players[id];if(!p)return;
-  openSheet(`<div class="hd"><h2>Supprimer ${esc(p.name)} ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">Ses pronos, coups de cœur et notes seront effacés pour tous les joueurs. Ses messages restent dans le fil.</p><div class="row"><button class="btn navy" data-delok="${esc(id)}">Supprimer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"delp");
+  openSheet(`<div class="hd"><h2>Supprimer ${esc(p.name)} ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">Ses pronos, coups de cœur et notes seront effacés pour tous les joueurs. Ses messages restent dans le fil.</p><div class="row"><button class="btn danger" data-delok="${esc(id)}">Supprimer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"delp");
 }
 async function delP(id){
   if(!isAdmin()||id===adminId())return;
@@ -921,7 +928,7 @@ function candSheet(id){
   const p=myP()||blankP();
   openSheet(`<div class="hd"><h2><span class="reg" style="display:block;font-style:normal;color:var(--navy);-webkit-text-fill-color:var(--navy)">Miss ${esc(c.region)} · n°${c.n}</span><span id="shName">${esc(c.name||"Nom à compléter")}</span></h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
    <div class="big"><div><div class="ph">${photoHTML(c)}${glitter(c.id)}</div><div class="credit">${esc(c.credit)}</div></div><div class="acts" id="shActs"></div></div>
-   ${me&&myP()?`<div class="field"><label for="myNote">Mon carnet sur Miss ${esc(c.region)} <span class="muted" style="font-weight:400">(${esc(me.name)})</span></label><textarea id="myNote" maxlength="600" placeholder="Robe, défilé, discours, réponse au jury…">${esc((p.notes||{})[id]||"")}</textarea></div>
+   ${me&&myP()?`<div class="field"><label for="myNote">Mon carnet sur Miss ${esc(c.region)}</label><textarea id="myNote" maxlength="600" placeholder="Robe, défilé, discours, réponse au jury…">${esc((p.notes||{})[id]||"")}</textarea></div>
    <div class="row" style="margin-bottom:6px"><button class="btn gold" data-act="save-note" id="saveNote">Enregistrer</button><button class="btn sm" data-act="share-note">Publier aussi dans le fil</button></div>
    <p class="notest" id="noteSt">${(p.notes||{})[id]?"✓ Enregistré":""}</p>`
    :`<div class="banner" style="margin-bottom:14px"><p>Pour commenter, dis-nous d'abord qui tu es.</p><button class="btn sm gold" data-act="who">Choisir mon profil</button></div>`}
@@ -934,7 +941,7 @@ function refreshSheet(){
   const id=S.open.slice(5),c=cand(id),p=myP()||blankP();
   const acts=$("#shActs");if(!acts)return;
   const in15=(p.p15||[]).includes(id),in5=(p.p5||[]).includes(id),r=(p.rank||[]).indexOf(id),h=(p.hearts||[]).includes(id);
-  acts.innerHTML=`<button class="btn ${h?"gold":""}" data-heart="${id}">${h?"♥ Coup de cœur":"♡ Coup de cœur"}</button>
+  acts.innerHTML=`<button class="btn hbtn" data-heart="${id}" aria-pressed="${h}">${svgHeart}Coup de cœur</button>
    <div class="muted">Mes pronos : ${in15?"Top 12 ✓":"pas dans mon Top 12"}${in5?" · Top 5 ✓":""}${r>=0?" · "+esc(RANKS[r]):""}</div>
 `;
   const notes=Object.entries(S.players).filter(([pid,pl])=>pid!==me?.id&&(pl.notes||{})[id]).map(([,pl])=>`<div class="note"><b style="color:${esc(pl.color)};-webkit-text-fill-color:currentColor">${esc(pl.name)}</b>${(pl.noteTs||{})[id]?` <small class="muted">${hm(pl.noteTs[id])}</small>`:""}<div>${esc(pl.notes[id])}</div></div>`);
@@ -997,7 +1004,8 @@ document.addEventListener("click",e=>{
   if(d.tm!==undefined){const i=$("#edTeam");if(i)i.value=d.tm;t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));return}
   if(d.tin){setTeam(d.tin,t.closest(".tcard").dataset.team);return}
   if(d.tout){setTeam(d.tout,"");return}
-  if(d.deltm){delTeam(d.deltm);return}
+  if(d.deltm){askDelTeam(d.deltm);return}
+  if(d.deltmok!==undefined){closeSheet();delTeam(d.deltmok);return}
   if(d.edtm){openEditTeam(d.edtm);return}
   if(d.tmtog){if(!tmEdit)return;tmEdit.sel.has(d.tmtog)?tmEdit.sel.delete(d.tmtog):tmEdit.sel.add(d.tmtog);t.setAttribute("aria-pressed",tmEdit.sel.has(d.tmtog));return}
   if(d.ecol){edit.color=d.ecol;t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));drawEdAv();return}
@@ -1037,7 +1045,7 @@ document.addEventListener("change",async e=>{
   if(e.target.id!=="edPhoto"||!edit)return;const f=e.target.files[0];e.target.value="";if(!f)return;
   try{edit.photo=await compressAvatar(f);drawEdAv()}catch(err){toast("Image illisible.")}
 });
-const askReset=()=>openSheet(`<div class="hd"><h2>Tout décocher ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">Les résultats télé cochés seront effacés pour tous les joueurs. Les pronos de chacun ne bougent pas.</p><div class="row"><button class="btn gold" data-act="confirm-reset">Effacer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"confirm");
+const askReset=()=>openSheet(`<div class="hd"><h2>Tout décocher ?</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div><p class="muted">Les résultats télé cochés seront effacés pour tous les joueurs. Les pronos de chacun ne bougent pas.</p><div class="row"><button class="btn danger" data-act="confirm-reset">Effacer</button><button class="btn ghost" data-act="close">Annuler</button></div>`,"confirm");
 $("#q").addEventListener("input",e=>{S.q=e.target.value;syncClr();renderGrid()});
 function syncClr(){document.querySelectorAll(".clr").forEach(b=>{const i=document.getElementById(b.dataset.clr);b.hidden=!(i&&i.value)})}
 let noteT;
